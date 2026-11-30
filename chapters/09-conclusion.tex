@@ -1,0 +1,61 @@
+% !TeX root = ../main.tex
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+The goal of this thesis was to investigate and document a continuous delivery
+pattern for AI-enabled systems that turns observed failures into automated
+evaluations. As foundation-model applications allow teams to change behavior
+rapidly through prompts, tools, and orchestration, pre-deployment checks alone
+cannot anticipate every real-world failure.
+
+To address this problem, this thesis formulated \emph{CD4AI} as a three-stage
+feedback loop connecting evaluation in the delivery pipeline (execution, result
+interpretation, and delivery policy), monitoring, and curation, separating
+required responsibilities from implementation options
+(Chapter~\ref{chap:cd4ai}).
+
+This study also extended the publicly available assistant Divination with a
+reference implementation across each stage (with a manual step from review to
+dataset), independent of commercial evaluation platforms, and compared it
+against DeepEval with Confident AI, Braintrust, and MLflow with Databricks
+(Chapters~\ref{chap:case-studies}--\ref{chap:analysis}).
+
+All four cases offer ways to select interactions, review them, and run retained
+cases in CI. They diverge in how evidence of earlier behavior reaches a
+delivery decision: in the reviewed documentation, external tools expose hooks
+for comparison, repeated runs, and build failures, while leaving reference
+selection, known-limitation rules, variability criteria, and PR incomplete-run
+policies to the team or unspecified (Chapter~\ref{chap:discussion}).
+
+Within the boundaries of an exploratory qualitative study, these findings
+establish descriptive fit and implementation feasibility rather than measured
+gains in production reliability or delivery speed. They also highlight
+practical trade-offs---including evaluation spend, human suite maintenance, and
+dependence on hosted model services---that teams must manage when adopting the
+pattern.
+
+\section{Future Work}
+\label{sec:conclusion-future-work}
+
+\begin{enumerate}
+  \item \textbf{Cost-aware selective evaluation:} reducing CI cost and wait
+    time for large LLM suites by running only the cases affected by the prompt,
+    tool, or retrieval component changed in a pull request. A related study
+    could test whether allocating extra runs by case risk or historical
+    variability detects more regressions under a fixed CI budget than rerunning
+    only cases whose initial runs fail
+    (Section~\ref{sec:cd4ai-result-interpretation}).
+  \item \textbf{AI-assisted curation:} building agents that cluster recurring
+    production failures, draft candidate evaluation cases and rubrics from
+    captured traces, and flag redundant or outdated cases as requirements
+    evolve. A key question is how much human review workload can be reduced
+    without degrading criteria quality.
+  \item \textbf{Governing external model shifts:} designing scheduled reference
+    checks and delivery policies that detect silent application-model or judge
+    shifts in hosted services and separate external shifts from local
+    regressions.
+\end{enumerate}
+
+Beyond these technical directions, operating CD4AI in production over live user
+traffic and studying how engineering teams design, maintain, and override
+delivery policies in practice remain valuable empirical follow-ups.

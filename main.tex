@@ -1,0 +1,65 @@
+% !TeX program = pdflatex
+% !TeX root = main.tex
+\documentclass[a4paper,12pt,twoside,openany,brazilian,english]{book}
+
+\usepackage{imegoodies}
+\PassOptionsToPackage{sorting=none}{biblatex}
+\usepackage[thesis, bibstyle=numeric-comp]{imelooks}
+\graphicspath{{figures/}}
+\babeltags{br = brazilian, en = english}
+\addbibresource{references.bib}
+\input{metadata}
+
+% Framed callout box for research questions (used in Introduction and Discussion).
+\newcommand{\rqbox}[2]{%
+  \par\medskip\noindent
+  \begin{tikzpicture}
+    \node[draw=black!55, fill=black!2, rounded corners=2pt, line width=0.55pt,
+          text width=\dimexpr\linewidth-24pt-1.1pt\relax,
+          inner xsep=12pt, inner ysep=9pt, align=left]
+      {\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{#1:} #2};
+  \end{tikzpicture}%
+  \par\medskip
+}
+
+% Left-accented callout box to reinforce key definitions, goals, and takeaways.
+\newcommand{\highlightbox}[1]{%
+  \par\medskip\noindent
+  \begin{tikzpicture}
+    \node[fill=blue!4, inner xsep=12pt, inner ysep=8pt,
+          text width=\dimexpr\linewidth-26.5pt\relax, align=left] (b)
+      {#1};
+    \draw[line width=2.5pt, color=blue!55!black]
+      (b.north west) -- (b.south west);
+  \end{tikzpicture}%
+  \par\medskip
+}
+
+\begin{document}
+\frontmatter
+\pagestyle{plain}
+\onehalfspacing
+\maketitle
+\pagenumbering{roman}
+\input{frontmatter/abstract}
+\tableofcontents
+
+\mainmatter
+\pagestyle{mainmatter}
+\singlespacing
+% Prevent figure-heavy pages from stretching vertical spacing between paragraphs.
+\raggedbottom
+\input{chapters/01-introduction}
+\input{chapters/02-background}
+\input{chapters/03-related-work}
+\input{chapters/04-methodology}
+\input{chapters/05-cd4ai}
+\input{chapters/06-case-studies}
+\input{chapters/07-analysis}
+\input{chapters/08-discussion}
+\input{chapters/09-conclusion}
+
+\backmatter
+\pagestyle{backmatter}
+\printbibliography[title={References},heading=bibintoc]
+\end{document}

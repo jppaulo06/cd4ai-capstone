@@ -1,0 +1,185 @@
+% !TeX root = ../main.tex
+\chapter{Background}
+\label{chap:background}
+
+This chapter establishes the concepts and terminology used throughout the
+thesis. It covers continuous delivery (Section~\ref{sec:background-delivery}),
+AI-enabled systems built with foundation models
+(Section~\ref{sec:background-ai}), evaluation terminology
+(Section~\ref{sec:background-evaluation}), and software patterns
+(Section~\ref{sec:background-patterns}). Chapter~\ref{chap:related-work} then
+reviews related approaches.
+
+\section{Continuous Delivery}
+\label{sec:background-delivery}
+
+Continuous integration (CI) integrates code changes frequently and verifies
+each integration through an automated build and test
+process~\parencite{Fowler:ContinuousIntegration:2024}. Continuous delivery (CD)
+extends CI through a \emph{deployment pipeline} that keeps software in a
+releasable state~\parencite{Humble:ContinuousDelivery:2010}.
+
+As a change moves through the pipeline, automated checks act as quality gates.
+If a required check fails, the pipeline stops the candidate until the team
+investigates and resolves the issue. Keeping software releasable is distinct
+from deploying every change automatically; release remains a policy
+decision~\parencite{Humble:ContinuousDelivery:2010}.
+
+Pre-deployment checks only test their inputs, criteria, and execution
+conditions; they cannot cover every situation that arises in production.
+Post-deployment monitoring and human review therefore complement pipeline
+checks by exposing unanticipated problems during
+use~\parencite{Grace:DemystifyingEvals:2026}.
+
+In machine learning systems, \textcite{Sato:ContinuousDelivery4ML:2019}
+describe Continuous Delivery for Machine Learning (CD4ML), combining pipeline
+testing with production monitoring so observed data informs later model
+development. Chapter~\ref{chap:cd4ai} builds on these principles to connect
+monitoring and curation to pipeline evaluation suites.
+
+\section{AI-Enabled Systems}
+\label{sec:background-ai}
+
+\textcite{Martinez:SE4AI:2022} define \emph{AI-based systems}---referred to
+here as \emph{AI-enabled systems}---as software systems whose functionality
+depends on at least one artificial intelligence component.
+
+This thesis focuses on applications built around \emph{foundation models}:
+models trained on broad data at scale, typically through self-supervision,
+that can be adapted to many downstream
+tasks~\parencite{Bommasani:FoundationModels:2021}. Pretraining alone does not
+define a foundation model; the term emphasizes broad training and adaptability
+across tasks.
+
+In applications built with language foundation models, behavior depends on
+surrounding components as well as the model itself. These include prompts,
+retrieved external context (retrieval-augmented generation, or RAG), tools, and
+orchestration logic~\parencite{Schluntz:BuildingEffectiveAgents:2024}. Teams
+can therefore change behavior by editing these components without retraining
+the model.
+
+Such applications often have multiple valid outputs for the same input, so
+exact string matching is rarely enough. Behavior can also vary across runs
+under unchanged code and prompts---due to probabilistic sampling, changing
+retrieved or tool context, or probabilistic
+evaluators~\parencite{Grace:DemystifyingEvals:2026}, as well as
+non-determinism in hosted model services.
+
+\section{Evaluation Terminology}
+\label{sec:background-evaluation}
+
+The terms \emph{test} and \emph{evaluation} overlap in practice. For example,
+\textcite{Grace:DemystifyingEvals:2026} describe an evaluation (\emph{eval}) as
+a test that supplies an input to an AI system and grades its output. The
+definitions below establish the convention used in this thesis.
+
+\subsection{Core Concepts}
+
+Evaluations assess selected aspects of an AI-enabled application's behavior,
+which may depend on models, prompts, retrieval, tools, and application code.
+
+\begin{description}
+  \item[Evaluation.] Assessing application behavior against specified criteria.
+    Results may include scores, pass/fail verdicts, or summaries across cases
+    and repeated runs.
+  \item[Evaluation case.] An input or scenario retained for evaluation,
+    together with its context, expected behavior, and assessment criteria. The
+    expected behavior need not be a single reference answer.
+  \item[Assessment method.] A procedure that checks output or behavior against
+    a criterion and returns a score or verdict. Methods range from
+    deterministic code checks (such as JSON or tool-call validation) to
+    \emph{LLM-as-a-judge} evaluators, where another language model grades an
+    open-ended response against a rubric (for example, checking compliance with
+    a refund policy). Because LLM judges are model calls themselves, they add
+    API cost, latency, and a second source of run-to-run variation. The
+    criterion defines what is checked; the assessment method applies it; a
+    delivery policy decides how the result affects release.
+  \item[Test.] An executable check of expected behavior used within an
+    evaluation. Calling a check a test does not imply that the system or judge
+    is deterministic.
+  \item[Evaluation suite.] A collection of cases assessing selected behaviors.
+    A dataset stores cases, while running an evaluation also requires the
+    application, an execution runner, and assessment methods.
+\end{description}
+
+This thesis uses \emph{evaluation} for behavioral assessment in general and
+\emph{testing} when referring to executable checks and software testing
+practices. The choice of term does not determine whether a failure blocks
+release.
+
+\highlightbox{In the title of this thesis, \emph{continuous evaluation} refers
+to assessment repeatedly integrated into the delivery and feedback cycle. It
+does not require uninterrupted execution or a particular evaluation framework.
+The cycle supports evaluating improvements as well as detecting regressions.}
+
+\subsection{Limitations vs.\ Regressions}
+\label{sec:background-limitations-regressions}
+
+A \emph{known limitation} is a recognized gap between expected and observed
+behavior that remains unresolved. A team can retain a failing case for a known
+limitation when a reliable fix is not yet available, keeping the issue visible
+across changes and using it to test proposed fixes, much like capability
+evaluations~\parencite{Grace:DemystifyingEvals:2026}.
+
+A \emph{regression} is an unintended decline in established behavior after a
+change. It may reappear as a previously fixed defect or break other behavior
+that used to work.
+
+These concepts overlap: an unresolved regression can be recorded as a known
+limitation. Knowing that a problem already exists still does not show whether
+a proposed change preserves or worsens that behavior.
+
+\subsection{Evaluation Purposes}
+\label{sec:background-evaluation-purpose}
+
+Confirmation testing checks whether a fix resolves a known defect, whereas
+regression testing checks for unintended side effects of changes on existing
+behavior~\parencite[Section~2.2.3]{ISTQB:FoundationSyllabus:2024}. These
+purposes are independent of when a case is written: a regression case can be
+added before its fix, and a new case can expose an existing regression.
+
+For agents, \textcite{Grace:DemystifyingEvals:2026} separate \emph{capability
+evaluations} (abilities still needing improvement) from \emph{regression
+evaluations} (established abilities to preserve). Cases created to guide
+improvement later become regression checks once the system passes them.
+
+A failing case for an unresolved defect therefore remains useful: it records
+the expected behavior and tests proposed fixes. Once fixed, the same case
+protects against regression. Whether a continuing failure blocks delivery
+depends on the team's delivery policy
+(Section~\ref{sec:cd4ai-delivery-policy}).
+
+\section{Software Patterns}
+\label{sec:background-patterns}
+
+In software engineering, a \emph{pattern} documents a reusable solution to a
+recurring problem in a given context, together with its
+rationale~\parencite{Meszaros:PatternWriting:1997}. Rather than prescribing one
+tool or implementation, this thesis uses the pattern form to specify core
+responsibilities while letting teams adapt concrete mechanisms.
+
+Following \textcite{Meszaros:PatternWriting:1997}---where pattern name,
+context, problem, forces, and solution are mandatory and the remaining elements
+are optional---this thesis uses six pattern concepts:
+\begin{description}
+  \item[Pattern name.] A short label identifying the problem--solution pair.
+  \item[Context and problem.] The \emph{context} defines when the pattern
+    applies, and the \emph{problem} states the difficulty to resolve. Pattern
+    descriptions may also state an \emph{intent} summarizing their goal.
+  \item[Forces.] Competing goals and constraints that make the problem hard and
+    shape the solution.
+  \item[Solution.] The responsibilities and connections that resolve the
+    problem. Here, the solution separates required responsibilities from
+    implementation options.
+  \item[Consequences.] The resulting context, including benefits, costs,
+    trade-offs, and limits.
+  \item[Examples and known uses.] Worked examples showing how the pattern
+    operates, and known uses in real systems.
+\end{description}
+
+Chapter~\ref{chap:cd4ai} presents CD4AI's context, problem, forces, intent,
+solution, and worked example. Chapter~\ref{chap:case-studies} examines
+Divination and three external tools with their documented workflows,
+Chapter~\ref{chap:analysis} compares those cases, and
+Chapter~\ref{chap:discussion} examines CD4AI's consequences and threats to
+validity.

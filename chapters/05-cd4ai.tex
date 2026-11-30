@@ -1,0 +1,375 @@
+% !TeX root = ../main.tex
+\chapter{The CD4AI Pattern}
+\label{chap:cd4ai}
+
+CD4AI is a continuous delivery pattern for integrating automated evaluation
+into the delivery pipeline of AI-enabled systems. This chapter specifies its
+context, problem, forces, intent, three stages, and implementation options,
+followed by a worked example. Chapter~\ref{chap:case-studies} examines how an
+implementation and three documented workflows exhibit its stages, and
+Section~\ref{sec:discussion-tradeoffs} discusses operational consequences.
+
+\section{Pattern Overview}
+\label{sec:cd4ai-context}
+
+\subsection{Context}
+
+Applications built around language foundation models can change behavior
+through edits to prompts, retrieved context, tools, and
+orchestration~\parencite{Schluntz:BuildingEffectiveAgents:2024}, without
+retraining the underlying model. Because teams avoid a model-training cycle,
+behavioral changes enter their regular software development workflow.
+
+Evaluating AI-dependent behavior therefore becomes part of the application
+team's delivery pipeline, even when the team does not train the model. A change
+that takes minutes to implement can still require careful evaluation to check
+for regressions and incorporate failures discovered during use.
+
+CD4AI assumes the team deploys changes repeatedly through an automated delivery
+pipeline, records enough interaction context to recreate the conditions of a
+failure, and has review capacity to turn selected failures into cases. It also
+assumes expected behavior can be checked against stated criteria, for example
+using deterministic checks or rubric-based judges.
+
+\subsection{Problem}
+
+Pre-deployment evaluations cannot cover every interaction that will occur in
+real use. Teams therefore need a way to spot candidate failures, review them,
+and turn confirmed defects into reusable evaluation cases.
+
+Recording a failure is only the first step. The team must also specify what the
+application should have done and reuse the resulting case to evaluate future
+versions.
+
+A second problem arises when a suite tracks both established behavior and
+unresolved known limitations. A plain pass/fail summary cannot tell whether a
+change introduced a regression or an existing limitation persists. Evaluation
+must retain enough context to interpret results and guide a delivery decision.
+
+\subsection{Forces}
+\label{sec:cd4ai-forces}
+
+Addressing this problem requires balancing three tensions:
+\begin{itemize}
+  \item \textbf{Evidence vs.\ Evaluation Cost:} a single run of a probabilistic
+    system provides weak evidence about a change, yet repeated runs and larger
+    suites multiply API cost and CI wait time.
+  \item \textbf{Discovery vs.\ Review Effort:} broad observation surfaces more
+    unanticipated failures from use, yet each candidate must be checked against
+    product expectations, so selecting more candidates increases review
+    workload.
+  \item \textbf{Visibility vs.\ Blocking:} keeping failing cases for unresolved
+    defects makes them visible and helps test fixes, yet requiring every case
+    to pass blocks unrelated changes, whereas removing those cases hides
+    further decline.
+\end{itemize}
+
+\subsection{Intent}
+
+CD4AI aims to support frequent delivery of AI-enabled systems by turning
+failures observed during use into reusable pipeline evaluations, preserving
+established behavior while keeping unresolved limitations visible.
+
+Although language foundation-model applications motivate this chapter, CD4AI is
+defined in terms of stages and responsibilities rather than a specific model or
+framework.
+
+\section{Solution}
+\label{sec:cd4ai-overview}
+\label{sec:cd4ai-solution}
+
+CD4AI connects three stages in a recurring feedback loop so that failures
+observed during use inform the evaluations run on later changes:
+
+\begin{enumerate}
+  \item \textbf{Evaluation} (before delivery). Runs inside the delivery
+    pipeline and carries three required responsibilities:
+    \begin{itemize}
+      \item \textbf{Execution:} evaluate proposed changes against retained
+        cases.
+      \item \textbf{Result interpretation:} interpret results against a
+        reference of previous behavior to see whether behavior was preserved,
+        improved, or regressed---or whether the comparison is inconclusive (for
+        example, on a new case with no reference).
+      \item \textbf{Delivery policy:} apply a team-defined policy to decide
+        which results block delivery.
+    \end{itemize}
+  \item \textbf{Monitoring.} Observes interactions during use and selects
+    candidates for review.
+  \item \textbf{Curation.} Reviews candidates and turns selected problems into
+    reusable evaluation cases specifying scenario, expected behavior, and
+    assessment criteria.
+\end{enumerate}
+
+Figure~\ref{fig:cd4ai-feedback-loop} summarizes these three stages and the
+return of curated cases to evaluation.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/cd4ai-feedback-loop}
+  \caption{The CD4AI feedback loop. Evaluation provides evidence for delivery
+    decisions; monitoring supplies candidate interactions for review;
+    curation prepares evaluation cases for subsequent assessments.}
+  \label{fig:cd4ai-feedback-loop}
+\end{figure}
+
+Curated cases enter the evaluation suite and run against proposed fixes and
+later changes, closing the loop. Application changes and bug fixes happen
+through normal development and are checked during evaluation; curation defines
+cases and expected behavior rather than fixing code.
+
+Beyond these required stages and responsibilities, CD4AI leaves concrete
+mechanisms as team-owned options: candidate selection
+(Section~\ref{sec:cd4ai-monitoring}), review and assessment methods
+(Section~\ref{sec:cd4ai-curation}), reference representation and variability
+handling (Section~\ref{sec:cd4ai-result-interpretation}), policy rules
+(Section~\ref{sec:cd4ai-delivery-policy}), and running suites on a schedule to
+catch external shifts (Section~\ref{sec:discussion-tradeoffs}).
+
+The same evaluator may flag interactions during monitoring, assist curation,
+and grade outputs during evaluation, even though its role differs at each
+stage. Likewise, runs outside CI (on live traffic, on a schedule, or ad hoc)
+can inform monitoring or team judgment, whereas a run contributes to the
+evaluation stage when automation or a required review uses its result to decide
+whether a proposed change can proceed.
+
+To trace how an observed failure enters the pipeline, the next three sections
+cover monitoring, curation, and evaluation, followed by a worked example
+(Section~\ref{sec:cd4ai-worked-example}).
+
+\section{Monitoring}
+\label{sec:cd4ai-monitoring}
+
+Monitoring observes the deployed system with two goals: recording enough
+context to inspect what happened, and selecting candidate interactions for
+review. Because teams cannot inspect every production log, candidate selection
+narrows traffic down to manageable review material.
+
+Teams can combine several selection options depending on their system and
+review capacity. Monitoring sends flagged interactions---from user feedback
+such as thumbs-down ratings or automated flags such as an evaluator spotting
+unsupported claims~\parencite{MLflow:RetrievalGroundedness}---for review, and
+can also send a sample of unflagged interactions through the same review
+process.
+
+No flag confirms a defect on its own: a user may be unhappy with a
+policy-compliant answer, and an automated judge may misread a response.
+Monitoring only nominates candidates; curation decides whether a real failure
+occurred.
+
+Precision and recall help reason about candidate selection
+quality~\parencite[Section~8.3]{Manning:IR:2008}. Counting interactions within
+a defined population:
+\begin{gather*}
+  \text{Precision} =
+  \frac{\text{Number of selected problematic interactions}}
+       {\text{Number of selected interactions}} \\[1ex]
+  \text{Recall} =
+  \frac{\text{Number of selected problematic interactions}}
+       {\text{Number of problematic interactions}}
+\end{gather*}
+
+Low precision wastes review effort on non-defects, while low recall leaves real
+failures unnoticed; CD4AI uses these ratios to frame that trade-off rather than
+requiring continuous measurement. Sampling unflagged interactions helps surface
+failures that flags miss, giving reviewers visibility beyond what existing
+detectors already catch.
+
+Monitoring must also retain enough relevant context for reviewers to judge the
+interaction---such as user inputs, conversation history, retrieved passages,
+tool descriptions, tool calls, and outputs. For a disputed tool call, for
+example, the tool description an agent received helps a reviewer judge whether
+its choice was reasonable.
+
+\section{Curation}
+\label{sec:cd4ai-curation}
+
+Curation has two activities: reviewing candidate interactions and preparing
+reusable evaluation cases. Review decides whether an interaction failed and
+clarifies expected behavior; case preparation packages selected problems with
+their scenario, context, and assessment criteria.
+
+\subsection{Candidate Review}
+
+Review checks whether observed behavior met system expectations. People,
+automated tools, or both may perform this review, depending on the
+implementation; unwarranted failure flags that complied with expectations are
+closed without creating a failure case.
+
+Judging an interaction often requires product or domain knowledge alongside
+engineering knowledge. Deciding whether an assistant should grant a refund, for
+instance, depends on the company's refund policy rather than text fluency
+alone, so domain specialists may review candidates alongside engineers.
+
+A candidate interaction can also expose a situation the team never anticipated.
+When existing requirements do not cover it, the team must clarify what the
+system should do before writing a case. Review thus surfaces missing
+specifications as well as broken behavior.
+
+\subsection{Case Preparation}
+
+For each selected failure, curation creates a reusable case with a scenario,
+expected behavior, and assessment criteria. The scenario captures the input and
+needed context, such as conversation history, retrieved documents, or tool
+state.
+
+Assessment criteria define what a valid response must satisfy. Some criteria
+allow several valid phrasings without requiring an exact string match---for
+example, many phrasings can correctly explain why a purchase is ineligible for
+a refund, so criteria can use rule-based checks on structured outputs or LLM
+judges grading against a rubric~\parencite{Grace:DemystifyingEvals:2026}.
+
+A case can enter the suite before the defect is fixed, allowing the team to
+track the issue and test fixes. Whether a continuing failure blocks release
+depends on the delivery policy (Section~\ref{sec:cd4ai-delivery-policy}).
+
+An evaluation suite may also hold cases written before deployment for initial
+requirements; CD4AI focuses on adding observations from use. As requirements
+change, teams update or retire cases so intended changes are not mistaken for
+regressions.
+
+\section{Evaluation}
+\label{sec:cd4ai-testing}
+
+Evaluation runs a proposed application version against retained cases inside
+the delivery pipeline. Results test proposed fixes, track unresolved
+limitations, and check that established behavior is preserved, guiding whether
+the change can advance.
+
+\subsection{Interpreting Results}
+\label{sec:cd4ai-result-interpretation}
+
+A failing case alone does not show whether a change broke something or an
+existing limitation persists. Telling them apart requires a reference of
+previous behavior (often called a \emph{baseline} in evaluation tools): results
+from the current version, stored counts from earlier runs, or a
+known-limitation marker.
+
+While a marker records that a defect existed before, comparing results across
+versions also shows whether behavior improved or worsened.
+Figure~\ref{fig:cd4ai-result-interpretation} shows basic case-level comparison
+of binary pass/fail outcomes between the current and proposed versions.
+
+Comparing matched cases individually prevents an improvement on one case---or a
+newly added case---from hiding a regression on another case inside a suite
+average. When a new case enters the suite, running it on the current version
+establishes its reference; without prior evidence, a failure only shows that
+criteria were not met.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/cd4ai-result-interpretation}
+  \caption{Interpreting a case by comparing binary outcomes on the current and
+    proposed versions. A case that is still failing may reflect a known
+    limitation; with continuous scores or repeated runs, a case can stay on the
+    same side of the pass threshold even as its score improves or declines.}
+  \label{fig:cd4ai-result-interpretation}
+\end{figure}
+
+To isolate the effect of an application change, comparisons should hold cases,
+criteria, and execution conditions steady. A stricter LLM-judge rubric can
+lower scores without any application change, and an external model update can
+shift behavior even when code and prompts stay untouched.
+
+Probabilistic generation also causes outputs to vary across identical runs, so
+a case can recreate failure conditions without failing every time. Running each
+case multiple times and summarizing pass rates or mean scores reduces
+sensitivity to a single run~\parencite{Grace:DemystifyingEvals:2026}, though
+one passing run never proves an intermittent bug is fixed.
+
+When results vary across runs, one option compares a case's pass count against
+a stored reference of earlier runs (such as 29 passes in 30), avoiding
+re-running the current version on every change. That reference may roll forward
+with recent runs---which absorbs gradual declines that no single comparison
+detects, and should be frozen once a decline is confirmed to stop further
+updates---or remain fixed until the team deliberately rebuilds it.
+
+To keep routine checks fast, the proposed version can run a case a few times
+(say, 3) and add confirmation runs (say, 7 more, pooled to 10) only when
+initial results look low. A one-sided Fisher's exact
+test~\parencite{Fisher:DesignOfExperiments:1935,SciPy:FisherExact} then gives
+the probability ($p$-value) of seeing a drop at least as large under an
+unchanged pass rate: against 29 of 30, 7 passes in 10 give $p \approx 0.04$,
+whereas 8 in 10 give $p \approx 0.15$. Comparing this value against a threshold
+such as $0.05$ supplies statistical evidence for the delivery policy, echoing
+\texttt{ease.ml/ci} (Section~\ref{sec:related-feedback}).
+
+This option has clear limits. A small sample can miss a real decline,
+especially in an already unreliable case, so a high $p$-value does not prove
+behavior was preserved. Across many cases, some unchanged ones fall below the
+threshold by chance; lowering the threshold reduces false blocks while missing
+more real declines.
+
+\subsection{Delivery Policy}
+\label{sec:cd4ai-delivery-policy}
+
+In CD4AI, the team defines a delivery policy specifying how evaluation results
+affect integration and release. A policy may combine per-case rules, suite
+thresholds, reference comparisons, or review steps by people or agents, stating
+both release conditions and actions when checks fail.
+
+Whether a case blocks delivery is separate from why it was retained, and
+tolerating a known limitation differs from ignoring it. A policy can keep an
+unresolved case visible without failing unrelated changes---without altering
+expected behavior or counting it as a pass---while still blocking sharper drops
+relative to its reference.
+
+An \emph{incomplete assessment} occurs when an evaluation produces no valid
+verdict---for example, from an API timeout, an unparseable judge output, or a
+skipped metric. Because missing evidence does not show criteria were met, the
+delivery policy must state how incomplete runs are handled.
+
+\section{Worked Example}
+\label{sec:cd4ai-worked-example}
+\label{sec:cd4ai-dynamics}
+
+Suppose a support assistant answers refund questions under a 30-day refund
+policy. Figure~\ref{fig:cd4ai-case-lifecycle} illustrates how a flagged reply
+becomes a reusable case whose input and expected behavior remain fixed as the
+application changes.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/cd4ai-case-lifecycle}
+  \caption{A flagged refund answer becomes a reusable evaluation case. The
+    robot represents the proposed version, whose illustrative answer is
+    assessed against the saved expectation.}
+  \label{fig:cd4ai-case-lifecycle}
+\end{figure}
+
+During monitoring, an automated check flags the 45-day refund reply shown in
+Figure~\ref{fig:cd4ai-case-lifecycle}. During curation, a reviewer checks the
+30-day policy and purchase record, confirms the assistant should have explained
+why the purchase is ineligible, and saves a reusable case with the question,
+policy, expected behavior, and an LLM-judge rubric.
+
+The case enters the suite before any fix exists so the team can track the
+defect and test fixes. Because the current version already fails this case
+frequently (passing only 2 of 10 runs), the team's delivery policy keeps it
+visible without blocking unrelated changes.
+
+Running the case passes the stored question and context to the application and
+grades the reply across repeated runs, since one passing run does not prove an
+intermittent defect is resolved.
+
+Now suppose a developer proposes a fix. Across 10 runs of the 45-day case, the
+proposed version explains refund ineligibility every time, supporting the fix.
+Before release, however, the pipeline also runs the rest of the suite---and on
+an earlier case asking about a 10-day-old purchase, passes drop from 10 of 10
+on the current version to 4 of 10.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/cd4ai-delivery-decision}
+  \caption{Evaluation results that inform the delivery decision. The proposed
+    version supports the fix for the 45-day case but drops sharply on a
+    previously reliable 10-day case, so the delivery policy blocks the change.}
+  \label{fig:cd4ai-delivery-decision}
+\end{figure}
+
+Because the 10-day case passed reliably before, the sharp drop is a potential
+regression. Under a delivery policy that tolerates the existing 45-day failure
+while blocking substantial declines on established behavior, the pipeline
+blocks the change and returns it to the developer even though the proposed
+version supports the 45-day fix. Figure~\ref{fig:cd4ai-delivery-decision}
+summarizes both results and the resulting decision.

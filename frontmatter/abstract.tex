@@ -1,0 +1,33 @@
+% !TeX root = ../main.tex
+\abstract{Applications built around language foundation models let software
+teams change system behavior quickly by editing prompts, retrieved context,
+tools, and orchestration. Because model outputs are probabilistic and real user
+inputs are open-ended, pre-deployment tests cannot anticipate every failure
+mode, and growing evaluation suites make it hard to tell whether a failing
+check indicates a new regression or an already known limitation.
+
+This thesis formulates and examines \emph{CD4AI} (Continuous Delivery for
+Artificial Intelligence), a continuous delivery pattern for turning failures
+observed during use into reusable evaluation cases and using their results in
+delivery decisions. CD4AI organizes this feedback loop into three stages:
+evaluation in the delivery pipeline, monitoring (selecting candidate
+interactions from use), and curation (turning selected problems into reusable
+cases). Evaluation executes retained cases, interprets results against evidence
+of previous behavior, and applies a team-defined delivery policy, while
+concrete mechanisms remain implementation options.
+
+To study how these responsibilities appear in practice, the thesis combines an
+inspectable reference implementation extending the publicly available assistant
+Divination with a documentation-based analysis of three external tools and
+their workflows: DeepEval with Confident AI, Braintrust, and MLflow with
+Databricks. Across the examined cases, selecting interactions, curating
+cases---with every reviewed workflow supporting human review---and running
+retained cases in CI are broadly supported. In contrast, how evidence of
+previous behavior reaches delivery decisions diverges substantially: the
+reviewed documentation exposes version comparison, repeated runs, and CI
+checks, while leaving reference selection, known-limitation rules, run-to-run
+variability criteria, and incomplete-run handling to the team or unspecified.
+The thesis also examines operational trade-offs around evaluation cost, wait
+time, suite maintenance, and dependence on external model services. These
+findings establish descriptive fit and implementation feasibility rather than
+measured production gains.}

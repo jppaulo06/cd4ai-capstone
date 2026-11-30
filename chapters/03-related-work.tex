@@ -1,0 +1,120 @@
+% !TeX root = ../main.tex
+\chapter{Related Work}
+\label{chap:related-work}
+\label{sec:background-related-work}
+
+This chapter reviews related work on turning production observations into
+development feedback, agent observability and patterns, and human criteria
+curation. Selected through an exploratory search rather than a systematic
+review, these sources include research papers, pattern catalogues, and
+practitioner guides.
+
+\section{Feedback Loops in AI Delivery}
+\label{sec:related-feedback}
+
+Learning from deployed behavior is established in continuous delivery for
+machine learning. \textcite{Sato:ContinuousDelivery4ML:2019} describe CD4ML as
+a process for delivering changes to code, data, and models, where production
+monitoring feeds production data into new training datasets.
+
+CD4AI shares this link between observed use and later development, but uses
+retained data differently. Rather than preparing training data for model
+retraining, CD4AI prepares evaluation cases to check application changes.
+
+For foundation-model agents, \textcite{Grace:DemystifyingEvals:2026} recommend
+turning user-reported failures into evaluation tasks, defining clear grading
+criteria, and maintaining the suite over time. Their guidance combines
+monitoring, human review, and automated evaluation, resembling CD4AI's loop as
+practitioner advice rather than a formal pattern specification.
+
+From a lifecycle perspective, \textcite{Xia:EDDOps:2025} propose
+\emph{Evaluation-Driven Development and Operations} (EDDOps), a four-step
+process model and reference architecture based on a literature review. Like
+CD4AI, EDDOps connects development-time and runtime evaluation in a closed loop
+with hybrid human and automated oversight.
+
+Whereas EDDOps covers the full agent lifecycle---including pinned baselines,
+SLO gates, runtime adaptation, agent redevelopment, and safety cases---CD4AI
+focuses narrowly on the delivery pipeline. It specifies how curated failures
+become retained cases, how results are interpreted against previous behavior,
+and how a team delivery policy decides what blocks release.
+
+Delivery also requires rules for acting on evaluation results.
+\textcite{Renggli:EaseMLCI:2019} present \texttt{ease.ml/ci}, where developers
+define model-comparison integration checks with explicit error tolerances and
+statistical reliability requirements. Its fixed statistical procedure differs
+from CD4AI, which treats specific statistical checks as implementation options.
+
+\section{Agent Patterns}
+\label{sec:related-agent-patterns}
+
+\textcite{Heiland:AIPatterns:2023} distinguish newly proposed AI patterns from
+adaptations of existing patterns and recognize process patterns alongside
+architectural ones. Similarly, CD4AI organizes known practices into a reusable
+process structure rather than inventing each practice from scratch.
+
+In their agent pattern catalogue, \textcite{Liu:AgentPatterns:2024} describe
+the \emph{Agent Evaluator} pattern, which assesses agents during development
+and operation using scenario metrics and test cases. DeepEval appears among its
+known uses, linking that pattern to one of the cases in
+Chapter~\ref{chap:case-studies}.
+
+Agent Evaluator and CD4AI are complementary. Agent Evaluator specifies an
+evaluation component and its feedback outputs, whereas CD4AI specifies how
+production interactions are selected, reviewed, curated into cases, and used to
+gate later releases.
+
+Observability supplies the raw evidence for monitoring.
+\textcite{Dong:AgentOps:2024} survey AgentOps tools---some of which attach user
+feedback to execution traces---and propose a taxonomy of agent artifacts,
+traces, and monitoring data. Their work details the trace data that supports
+CD4AI's monitoring stage.
+
+Comparing AgentOps with CD4AI clarifies curation's role. Recording a trace or
+user feedback makes an interaction inspectable, but turning it into a reusable
+case still requires defining expected behavior and assessment criteria. CD4AI
+makes that transition an explicit stage without prescribing a tracing stack.
+
+\section{Criteria Curation}
+\label{sec:related-curation}
+
+Reviewing outputs is more than applying fixed labels.
+\textcite{Shankar:Validators:2024} study EvalGen, a tool combining human
+grading with assisted rubric generation. Their study identifies \emph{criteria
+drift}: inspecting real outputs causes reviewers to add new criteria or revise
+existing ones.
+
+For CD4AI, criteria drift shows why curation is real design work. A flagged
+interaction often exposes an expectation that was previously unspoken, which
+reviewers must clarify before creating a reusable case. EvalGen focuses on
+aligning judges with human ratings rather than defining a full delivery loop.
+
+\textcite{HusainShankar:EvalsFAQ:2026} connect this review work directly to
+production feedback. They recommend collecting traces, annotating failures,
+grouping recurring issues, and adding representative cases to a CI dataset.
+Their workflow mirrors CD4AI's monitoring-to-evaluation transition, while
+leaving concrete review methods as implementation options.
+
+\section{Positioning CD4AI}
+\label{sec:background-positioning}
+
+Together, these works cover major parts of CD4AI, and some---including
+practitioner guides and lifecycle frameworks like
+EDDOps~\parencite{Xia:EDDOps:2025}---connect production feedback to later
+evaluations. CD4AI contributes a focused three-stage pattern for continuous
+delivery and examines how it appears in real workflows.
+
+Specifically, CD4AI organizes delivery-pipeline evaluation (execution, result
+interpretation, and delivery policy), monitoring (candidate selection), and
+curation (turning confirmed problems into reusable cases), separating required
+responsibilities from implementation options.
+
+\highlightbox{The comparison therefore asks more than whether a tool offers
+logging, annotation, and evaluation. It asks how material moves between those
+stages: which interactions are reviewed, how expectations become criteria, and
+how retained cases inform delivery decisions.}
+
+Chapter~\ref{chap:cd4ai} specifies the pattern, and
+Chapter~\ref{chap:case-studies} compares it against an implementation and three
+documented workflows. Neither overlap with prior work nor case alignment
+establishes a measured production gain from adopting CD4AI.

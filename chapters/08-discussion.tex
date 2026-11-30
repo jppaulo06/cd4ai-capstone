@@ -1,0 +1,195 @@
+% !TeX root = ../main.tex
+\chapter{Discussion}
+\label{chap:discussion}
+
+This chapter interprets the findings from Chapters~\ref{chap:cd4ai}--\ref{chap:analysis}.
+Section~\ref{sec:discussion-rq} answers the research questions from
+Section~\ref{sec:research-questions}. Section~\ref{sec:discussion-tradeoffs}
+examines operational trade-offs of applying CD4AI.
+Section~\ref{sec:discussion-threats} analyzes threats to validity.
+
+\section{Research Questions}
+\label{sec:discussion-rq}
+
+\rqbox{RQ1}{How can a continuous delivery pattern turn observed failures into
+automated evaluations?}
+
+Chapter~\ref{chap:cd4ai} answers \hyperref[rq:1]{RQ1} by specifying CD4AI as a
+three-stage feedback loop: evaluation in the delivery pipeline, monitoring, and
+curation. Monitoring observes interactions during use and selects candidates
+through flags or sampling. Curation reviews candidates and turns confirmed
+problems into reusable cases specifying scenario, expected behavior, and
+assessment criteria.
+
+Inside the delivery pipeline, the evaluation stage carries three
+responsibilities: executing retained cases on proposed changes, interpreting
+results against evidence of previous behavior, and applying a team-defined
+delivery policy. Separating required responsibilities from implementation
+options lets teams choose concrete evaluators, baselines, and statistical tests
+while maintaining a coherent pipeline gate.
+
+Making result interpretation and delivery policy explicit inside evaluation is
+what allows retained failure cases to operate cleanly in CI. Without evidence
+of previous behavior and explicit policy rules, keeping unresolved known
+limitations in the suite risks either blocking unrelated changes or hiding new
+regressions.
+
+\rqbox{RQ2}{How do existing AI evaluation workflows align with this pattern?}
+
+Chapters~\ref{chap:case-studies} and~\ref{chap:analysis} answer
+\hyperref[rq:2]{RQ2} by examining Divination alongside DeepEval with Confident
+AI, Braintrust, and MLflow with Databricks. Across all four cases, selecting
+interactions during monitoring, curating cases with human review support, and
+running retained cases in CI are broadly supported. Tools differ mainly in how
+much automation they offer between stages.
+
+In contrast, how evidence of previous behavior reaches delivery decisions
+diverges sharply. In the reviewed documentation, comparison appears as UI diffs
+outside CI in Confident AI, PR experiment diffs in Braintrust, a separate
+paired-comparison API across matched inputs in MLflow, and local per-case
+baseline comparison in Divination. Per-case run-to-run repetition is supported
+in DeepEval and Braintrust, not described in the reviewed MLflow guides, and
+not implemented in Divination.
+
+Across the external workflows, the delivery policy remains team-defined:
+platforms expose CI hooks that can fail a build, while leaving reference
+selection, known-limitation tolerance, variability criteria, and PR
+incomplete-run rules to the team or unspecified in the reviewed documentation.
+Divination illustrates one explicit single-run policy built from
+general-purpose components, showing feasibility at the cost of manual baseline
+updates and sensitivity to single-run variation.
+
+\section{Operational Trade-offs}
+\label{sec:discussion-tradeoffs}
+\label{sec:cd4ai-consequences}
+
+CD4AI turns observed failures into repeatable pre-delivery checks, balancing
+the three tensions in Section~\ref{sec:cd4ai-forces} without eliminating their
+operational costs. The subsections below examine evaluation cost, suite
+maintenance, dependence on external model services, and residual limitations.
+
+\subsection{Evaluation Cost}
+
+A central cost of CD4AI is executing the evaluation suite itself. Larger suites
+take longer to run and can increase inference charges, especially with hosted
+models, LLM judges, multi-turn scenarios, or repeated runs.
+
+This cost compounds as a suite grows. Evaluating hundreds or over a thousand
+cases, running multi-turn conversations, or repeating each case multiplies both
+cost and wait time, so running the full suite on every pull request can become
+too expensive or slow~\parencite{Braintrust:CI}.
+
+Costs also accumulate across monitoring and curation: storing traces, running
+scorers on live traffic, reviewing flagged interactions, and maintaining
+rubrics. Teams therefore trade coverage against speed by sampling live traffic,
+using deterministic checks where LLM judges are unnecessary, and splitting the
+suite by schedule---running a small subset on pull requests while deferring
+larger or multi-turn suites to merges or scheduled runs
+(Sections~\ref{sec:case-divination} and~\ref{sec:case-braintrust}).
+
+\subsection{Suite Maintenance}
+
+The pipeline can flag score changes and record when no decline is detected
+using stored histories and statistical tests
+(Section~\ref{sec:cd4ai-result-interpretation}), while the team still decides
+when to update the reference.
+
+Keeping cases and criteria aligned with the system, however, remains mainly a
+human task, even with AI assistance. As requirements evolve, teams must update
+or retire cases so intended changes are not flagged as regressions.
+
+\subsection{External Model Services}
+
+Relying on hosted model services creates two practical evaluation problems.
+First, API errors or timeouts can stop a case or metric from finishing, leaving
+the team without a pass or fail verdict. DeepEval's error-tolerant options let
+runs continue past errors without specifying whether incomplete runs block
+delivery (Section~\ref{sec:case-deepeval}); Divination records per-case
+outcomes and blocks by default whenever any expected case or metric is missing
+(Section~\ref{sec:case-divination}).
+
+Second, pass rates can drop suddenly even when the team changed nothing. In one
+suite of over a thousand cases that the author helps maintain against an
+external language model service, cases that consistently passed (around 30/30
+runs) have abruptly dropped (to around 10/30) with no changes to prompts, code,
+model identifier, or decoding parameters.
+
+Because nothing changed locally, it is not immediately clear whether the
+application model changed, the judge changed, or another external factor
+shifted. A single service change can affect many cases at once, leaving
+unrelated pull requests failing against pre-shift history until the team
+investigates and updates the reference or overrides the check. Running the
+reference suite on a schedule outside pull requests helps surface these shifts
+before they disrupt unrelated changes.
+
+\subsection{Residual Limitations}
+
+Even with all three stages and their responsibilities implemented, CD4AI cannot
+guarantee full coverage or prevent every failure from recurring. Unobserved
+traffic, missed flags, reviewer errors, probabilistic variation, and false
+alarms across large suites remain unavoidable limits. CD4AI structures feedback
+and delivery responsibilities without replacing domain expertise or engineering
+judgment.
+
+\section{Threats to Validity}
+\label{sec:discussion-threats}
+
+Following \textcite{Wohlin:ExperimentationSE:2024}, we organize threats to
+validity into four categories: \emph{construct}, \emph{internal},
+\emph{external}, and \emph{conclusion} validity.
+
+\subsection{Construct Validity}
+
+The three external tools were tried in a test setting
+(Section~\ref{sec:method-evidence}) but analyzed through official documentation
+rather than production operation. Capabilities left unstated in the reviewed
+pages could be misread as absent features. To mitigate this threat, we saved
+dated copies of the reviewed case materials, recorded the captured views, and
+labeled missing details as \emph{Unspecified} evidence gaps rather than absent
+capabilities.
+
+External tools do not adopt CD4AI terminology, so mapping their workflows onto
+CD4AI's three stages is an analytical interpretation. To mitigate this threat,
+every case followed the same four-part template
+(Section~\ref{sec:method-analysis}), tracing every claim directly to cited
+primary sources.
+
+\subsection{Internal Validity}
+
+CD4AI was refined iteratively while studying the four cases and drawing on the
+author's practical experience (Section~\ref{sec:method-pattern}). Overlap
+between the pattern and the cases therefore reflects co-evolution rather than
+testing a pre-frozen specification. To mitigate this threat,
+Section~\ref{sec:method-pattern} documents how the pattern changed from the
+initial MiniPLoP draft.
+
+Divination's evaluation pipeline was implemented and analyzed by the author
+using DeepEval, which creates researcher bias if treated as independent
+confirmation. To mitigate this threat, Chapter~\ref{chap:analysis} grounds
+every recurring theme in at least two external tools, using Divination strictly
+as an illustration.
+
+\subsection{External Validity}
+
+The three external tools were chosen exploratorily because they appeared to
+support continuous evaluation loops, which favors overlap with CD4AI. Four
+cases cannot measure industry adoption or represent all AI tooling. To mitigate
+this threat, we scope all claims to descriptive fit across the examined
+workflows rather than industry-wide generalization.
+
+This study did not operate the pipeline on live user traffic: Divination is an
+author-extended capstone application rather than a live product observed in
+production, and the workplace observation in
+Section~\ref{sec:discussion-tradeoffs} comes from unlogged practical
+experience. To mitigate this threat, conclusions are bounded to descriptive
+fit and implementation feasibility rather than measured production gains.
+
+\subsection{Conclusion Validity}
+
+AI evaluation platforms evolve rapidly, so reviewed documentation may diverge
+from newer releases, and qualitative synthesis conducted by a single author
+(with AI assistance, which does not substitute for an independent multi-rater
+study) can reflect authorial judgment. To mitigate this threat, Divination is
+pinned to a fixed Git revision, external pages are fixed as dated snapshots,
+and every cell in Table~\ref{tab:cross-case-comparison} traces directly to
+cited evidence in Chapter~\ref{chap:case-studies}.

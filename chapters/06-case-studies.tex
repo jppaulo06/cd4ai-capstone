@@ -1,0 +1,521 @@
+% !TeX root = ../main.tex
+\chapter{Case Studies}
+\label{chap:case-studies}
+
+This chapter examines how CD4AI's stages and responsibilities appear in
+Divination and in the documented workflows of DeepEval with Confident AI,
+Braintrust, and MLflow. Divination provides an inspectable implementation,
+while the other three cases provide documented workflows and capabilities.
+Chapter~\ref{chap:methodology} describes how the cases were selected and
+analyzed.
+
+Each case follows four subsections: Context, The Feedback Loop, Delivery
+Decisions, and Limitations. Delivery Decisions separates Interpretation (what a
+comparison shows) from Policy (what blocks delivery), because the two can live
+in different places.
+
+\section{Divination}
+\label{sec:case-divination}
+
+\subsection{Context}
+
+Divination is a conversational assistant that retrieves passages from a
+document corpus to answer Dungeons \& Dragons questions. This case examines the
+evaluation, monitoring, and curation infrastructure added to Divination.
+
+The inspected revision includes interaction storage, candidate detectors, a
+review panel, evaluation suites, baseline comparison, and a version-controlled
+delivery policy. Evidence comes from the pinned repository source code and
+guides for monitoring, evaluations, and CI~\parencite{Divination:Monitoring,
+Divination:Evaluations,Divination:CI}.
+
+\subsection{The Feedback Loop}
+
+Divination connects stored interactions and human review to a dataset used by
+its evaluation suites. Alongside its initial hand-written cases grounded in the
+document corpus, a developer manually turns selected confirmed defects into
+reusable cases~\parencite{Divination:Monitoring,Divination:Evaluations}.
+Figure~\ref{fig:case-divination} shows this loop.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/case-divination}
+  \caption{Divination's feedback loop. The dashed box marks the manual step
+    from a reviewed defect to a dataset case.}
+  \label{fig:case-divination}
+\end{figure}
+
+\paragraph{Monitoring.}
+For each question, Divination stores the answer and retrieved passages,
+together with the model, prompt version, and document corpus version that were
+active. Detectors flag potential issues, such as a numeric claim absent from
+retrieved text, and negative user feedback also creates a
+flag~\parencite{Divination:Monitoring}.
+
+Flags mark candidates for review without confirming defects. The review panel
+samples stored records both with and without flags so unflagged failures can
+also be found.
+
+\paragraph{Curation.}
+In the review panel, reviewers inspect the sampled answer, retrieved passages,
+and detected flags (displayed before judgment in the inspected interface,
+superseding an earlier blind-review note in the monitoring guide), then record
+a verdict and rationale~\parencite{Divination:Monitoring}. From reviewed
+flagged and unflagged samples, the curation backend also computes detector
+precision and estimates detector recall (exposed through its API).
+Figure~\ref{fig:divination-review-screen} illustrates this review screen.
+
+\begin{figure}[!htbp]
+  \centering
+  % Crop navigation and surrounding space; retain the complete review form.
+  \includegraphics[trim={344bp 158bp 96bp 282bp},clip,width=\linewidth]
+    {divination-review-source.png}
+  \caption[Divination's interaction review panel]{Divination's review panel
+    with synthetic demonstration data and interface labels translated to
+    English for this figure. The answer claims \texttt{10d6} damage, while the
+    retrieved reference states \texttt{8d6}. The reviewer can record a
+    rationale and confirm the defect. Source: local capture of the application,
+    cropped.}
+  \label{fig:divination-review-screen}
+\end{figure}
+
+When the team chooses to retain a confirmed defect, a developer adds a case to
+the dataset in the repository with an opening question, scenario, and expected
+outcome~\parencite{Divination:Evaluations}.
+
+\paragraph{Evaluation.}
+Divination has single-turn and conversational suites that both exercise
+retrieval and answer generation. The single-turn suite sends the opening
+question and checks whether claims match the retrieved passages and expected
+outcome.
+
+The conversational suite uses a simulated user that generates follow-up
+messages from the scenario and conversation history. Criteria then check
+whether the assistant's claims stay grounded in retrieved
+passages~\parencite{Divination:Evaluations}.
+
+The CI pipeline runs the single-turn suite on pull requests using DeepEval
+(Section~\ref{sec:case-deepeval}). A separate workflow schedules the
+conversational suite weekly (skipping commits already recorded as successful)
+and runs it on manual request~\parencite{Divination:CI}.
+
+\subsection{Delivery Decisions}
+
+\paragraph{Interpretation.}
+The evaluation guide instructs developers to verify that a new case reproduces
+the defect, re-run it with the fix, and commit both together---or mark the case
+as a known limitation while a fix is
+pending~\parencite{Divination:Evaluations}.
+
+When evaluations run through Divination's CI script, it saves each case's
+metric results and compares each case by name against a saved baseline, if one
+exists~\parencite{Divination:CI,Divination:Evaluations}. Completed matched
+cases receive the four outcomes in Figure~\ref{fig:cd4ai-result-interpretation}
+(Divination labels a still-failing case a \emph{continuing limitation}).
+Unmatched cases are reported as new or removed, and missing, skipped, or
+errored metrics are flagged as incomplete assessments.
+
+A developer saves the baseline manually; the runner requires a complete report
+and, by default, refuses an uncommitted checkout or a latest run whose recorded
+decision blocked delivery~\parencite{Divination:CI}. Because the default
+pull-request workflow does not keep that file between runs, complete cases have
+no historical comparison on pull requests; comparison runs only where the
+baseline is stored, such as a developer machine, a persistent runner, or a CI
+setup configured to restore it.
+
+\paragraph{Policy.}
+Delivery decisions follow a version-controlled policy file
+(\texttt{policy.json})~\parencite{Divination:Evaluations}. It fails the CI
+check on any potential regression, any incomplete assessment, and any failing
+case not declared a non-blocking known limitation. The shipped file declares
+none, so by default every failing case fails the check.
+
+A declared non-blocking known limitation is reported without failing CI unless
+a previously passing metric fails or a score drops more than a set margin
+($0.1$ by default) below the baseline~\parencite{Divination:Evaluations}.
+DeepEval's error-tolerant options keep one judge error from aborting the
+suite~\parencite{DeepEval:Flags}, while Divination's policy blocks the
+resulting incomplete assessment rather than letting it pass
+silently~\parencite{Divination:CI}.
+
+\subsection{Limitations}
+
+The default pull-request workflow runs without a baseline, and updating the
+baseline or the list of known limitations in the policy file is manual.
+
+Comparison uses single-run outcomes with a fixed score margin rather than
+repeated runs or statistical tests. Because LLM and judge scores vary across
+runs, normal noise can flip a verdict or exceed the margin on unchanged
+behavior.
+
+Moving a confirmed review verdict into the dataset remains manual. Review
+records include a field for the linked dataset case, but nothing populates it
+automatically yet.
+
+Finally, this evaluation pipeline has not been operated over live user traffic.
+Because the CD4AI infrastructure is author-built on an existing capstone
+assistant rather than operated as a live product, it demonstrates
+implementation feasibility rather than operating cost or effectiveness in
+production.
+
+\section{DeepEval + Confident AI}
+\label{sec:case-deepeval}
+
+\subsection{Context}
+
+DeepEval is an open-source framework for evaluating LLM applications. Confident
+AI maintains DeepEval and offers a platform for monitoring, reports, and
+dataset management~\parencite{ConfidentAI:DocsIndex,DeepEval:AgentGuide}.
+
+Here, DeepEval executes evaluations while Confident AI handles monitoring,
+review, and result comparison. Evidence consists of official guides on
+evaluation, monitoring, annotation queues, datasets, and Experiments reviewed
+through November 2026.
+
+\subsection{The Feedback Loop}
+
+DeepEval's conversational guide links production monitoring to development by
+turning failing conversations into dataset
+cases~\parencite{DeepEval:MultiTurn}. Figure~\ref{fig:case-deepeval} maps the
+platform features supporting this loop.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/case-deepeval}
+  \caption{The feedback loop across DeepEval and Confident AI. Automation rules
+    can route interactions to review queues or add them to datasets as goldens.}
+  \label{fig:case-deepeval}
+\end{figure}
+
+\paragraph{Monitoring.}
+Confident AI logs application runs and conversations for inspection. Automated
+metrics score behavior, while classifiers assign labels such as negative
+sentiment~\parencite{DeepEval:MultiTurn,ConfidentAI:OnlineEvals,
+ConfidentAI:Classifiers}.
+
+Signals highlights spikes in those labels, and Failure Modes groups flagged
+interactions into recurring issues with example
+traces~\parencite{ConfidentAI:Classifiers,ConfidentAI:Signals,
+ConfidentAI:FailureModes}. End-user feedback such as ratings supplies another
+source of candidates~\parencite{ConfidentAI:AnnotationQueues,
+ConfidentAI:Workflows}.
+
+The Drift view compares production results across versions and flags sustained
+declines against a chosen reference version~\parencite{ConfidentAI:Drift},
+helping teams spot post-deployment shifts.
+
+\paragraph{Curation.}
+Annotation queues organize selected interactions for human review, where
+reviewers record ratings, explanations, and expected answers or conversational
+outcomes~\parencite{ConfidentAI:AnnotationQueues}. Automation rules (called
+Workflows) can route interactions automatically to a review queue or add them
+to a dataset as goldens, which reviewers then edit and
+finalize~\parencite{ConfidentAI:Workflows,ConfidentAI:Datasets}.
+
+DeepEval calls retained cases \emph{goldens}. A single-turn golden stores an
+input and optional reference answer or context; a conversational golden stores
+a scenario and expected outcome without scripting every
+turn~\parencite{ConfidentAI:Datasets,DeepEval:MultiTurn}.
+
+Reviewers check prepared cases in the dataset editor and \emph{finalize} those
+ready for evaluation~\parencite{ConfidentAI:Datasets}. A finalized case may
+still represent an unresolved defect.
+
+\paragraph{Evaluation.}
+DeepEval runs retained goldens against an application version: directly for
+single-turn inputs, or via a simulated user for multi-turn scenarios. Code
+checks or LLM judges then score the outputs, optionally using expected outputs,
+tools, or outcomes as references~\parencite{DeepEval:AgentGuide,
+DeepEval:MultiTurn,DeepEval:CI,ConfidentAI:Datasets}.
+
+Teams choose which metrics apply to each run or component, either sharing one
+metric set across a suite or assigning metrics per
+component~\parencite{DeepEval:AgentGuide,DeepEval:CI}. For example, a team
+could use one correctness LLM judge to check that an assistant explains why a
+45-day purchase is ineligible and confirms that a 10-day purchase qualifies,
+without requiring exact wording. Outputs and scores are saved as a \emph{test
+run}~\parencite{DeepEval:AgentGuide,DeepEval:MultiTurn}.
+
+\subsection{Delivery Decisions}
+
+\paragraph{Interpretation.}
+Confident AI's \emph{Experiments} compare test runs---including CI runs
+uploaded to the platform~\parencite{DeepEval:CI}---using the same dataset and
+metric collection. In the documented single-turn flow, a user selects runs in
+the UI to inspect average scores, diffs against a base run, and per-case
+outputs~\parencite{ConfidentAI:Experiments}.
+
+Reviewers can see whether a low score was already present (possibly reflecting
+a known limitation) and whether it fell further after the change.
+
+\paragraph{Policy.}
+DeepEval also runs evaluations automatically in CI. In the reviewed CI guide,
+teams fail CI using metric thresholds, where every required metric must pass
+for each case and passing cases do not cancel a failing
+check~\parencite{DeepEval:CI}; teams that also want to block a decline against
+a stored run can add custom comparisons using saved outputs or test-run
+hooks~\parencite{DeepEval:Flags}.
+
+DeepEval lets teams mark cases or metrics as \emph{flaky} so failures stay
+visible without failing CI~\parencite{DeepEval:CI}. Confident AI also supports
+designating an \emph{official reference run} for comparisons, though the
+reviewed CI guide does not show a PR check that fails based on a comparison
+with that run~\parencite{DeepEval:CI}. The reviewed guides link to separate
+regression-testing views and workflows that were outside our archived snapshot.
+
+\subsection{Limitations}
+
+In the reviewed documentation, DeepEval and Confident AI provide case
+retention, version diffs, and CI thresholds, yet leave a key policy problem to
+the team: tolerating known limitations while still blocking further decline.
+
+Thresholds check absolute pass criteria, not changes across versions. Under a
+$0.70$ threshold, a drop from $0.95$ to $0.75$ still passes despite worsening,
+while a case scoring $0.60$ in both versions fails without being a new
+regression. A failed threshold check alone does not separate known issues from
+regressions.
+
+The reviewed Experiments page documents only comparisons launched from the
+UI~\parencite{ConfidentAI:Experiments}, so in the reviewed workflow the
+comparison informs the team rather than feeding the pull-request check.
+
+Marking an unresolved case as \texttt{flaky} (an option intended for
+non-deterministic checks) keeps it in CI without blocking unrelated
+PRs~\parencite{DeepEval:CI}. However, that flag also stops CI from blocking
+further decline---such as a case shifting from occasional to constant
+failure---unless the team adds a separate review policy.
+
+Run-to-run variability adds another gap. DeepEval's runner can repeat each case
+several times~\parencite{DeepEval:Flags}, but leaves the team to decide how
+much change counts as a real regression.
+
+Finally, DeepEval's error-tolerant options let a run continue past errors or
+missing inputs, leaving it to the team to decide whether incomplete runs should
+block CI~\parencite{DeepEval:Flags}.
+
+\section{Braintrust}
+\label{sec:case-braintrust}
+
+\subsection{Context}
+
+Braintrust is a commercial platform for observing, reviewing, and evaluating AI
+applications. Its documentation describes a five-step feedback loop
+(instrument, observe, annotate, evaluate, and
+deploy)~\parencite{Braintrust:Workflow}. Evidence comes from its guides on
+workflows, monitoring, review, datasets, scorers, comparisons, and CI, along
+with its SDK references.
+
+In Braintrust, an \emph{experiment} records logged inputs, outputs, and scores
+for one evaluation run and can be compared against other
+experiments~\parencite{Braintrust:SDKPython,Braintrust:SDKTypeScript,
+Braintrust:Comparison}.
+
+\subsection{The Feedback Loop}
+
+Figure~\ref{fig:case-braintrust} maps Braintrust's documented features to
+CD4AI's three stages.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/case-braintrust}
+  \caption{Braintrust's feedback loop. The dashed box marks the custom rule
+    the team defines to turn evaluation results into a CI decision.}
+  \label{fig:case-braintrust}
+\end{figure}
+
+\paragraph{Monitoring.}
+Braintrust logs interactions as traces for later
+inspection~\parencite{Braintrust:Workflow}. Dashboards track trends in scores,
+latency, and cost~\parencite{Braintrust:Dashboards}, helping teams spot drops
+that warrant inspecting individual traces.
+
+Braintrust's Patterns feature analyzes traces to surface recurring problems
+with supporting examples~\parencite{Braintrust:Patterns}. This helps catch
+failure modes that existing automated checks do not cover, which reviewers then
+inspect to decide whether action is needed.
+
+End users can also supply candidates through ratings, comments, or corrections
+attached to traces~\parencite{Braintrust:UserFeedback}.
+
+\paragraph{Curation.}
+Reviewers inspect selected traces and can write expected outputs using
+predefined labels or free text (optionally saving directly to the trace's
+\texttt{expected} field)~\parencite{Braintrust:HumanReview}. Braintrust can
+also store end-user corrections directly as expected
+values~\parencite{Braintrust:UserFeedback}, though teams still need to review
+them to avoid using an incorrect correction as the reference answer.
+
+Team members add reviewed traces to versioned \emph{datasets} from the logs or
+review views~\parencite{Braintrust:Datasets}. Each dataset record stores an
+input and, optionally, an expected output~\parencite{Braintrust:DatasetOverview}.
+
+\paragraph{Evaluation.}
+Braintrust evaluates outputs with functions called \emph{scorers}, similar to
+DeepEval's metrics~\parencite{Braintrust:Scorers}. Scorers can compare outputs
+against each case's expected value~\parencite{Braintrust:Scorers,
+Braintrust:DatasetUse}.
+
+Experiments run an application function over a dataset and can repeat each
+input multiple times as \emph{trials}~\parencite{Braintrust:DatasetUse,
+Braintrust:Comparison}. Grouping trials by input reports aggregate statistics
+alongside individual outputs, letting teams see run-to-run
+variation~\parencite{Braintrust:Comparison}.
+
+Evaluations run via CLI or a GitHub Action that posts results as a pull-request
+comment. The documentation also suggests running a fast subset on pull requests
+and the full dataset on merges~\parencite{Braintrust:CI}, trading earlier
+detection for faster PR checks.
+
+\subsection{Delivery Decisions}
+
+\paragraph{Interpretation.}
+In Braintrust's comparison view, the team chooses a saved \emph{baseline}
+experiment (such as the deployed version). By default, Braintrust matches cases
+by input and displays scores and score diffs side by
+side~\parencite{Braintrust:Comparison}.
+
+Reviewers can filter for score drops~\parencite{Braintrust:Comparison}. In
+CD4AI terms, these drops are potential regressions; a case scoring poorly in
+both experiments shows a continuing low score---possibly reflecting a known
+limitation---while a further drop suggests worsening behavior.
+
+Because cases are matched by input, a newly added input has no baseline
+counterpart (shown as a dash in the comparison view) until a baseline run
+includes it~\parencite{Braintrust:Comparison}
+(Section~\ref{sec:cd4ai-result-interpretation}).
+
+\paragraph{Policy.}
+By default, the CLI returns a non-zero exit code when an evaluation throws an
+exception, while score regressions alone do not fail it; the GitHub Action
+posts a pull-request comment summarizing score changes and offers a
+\texttt{terminate\_on\_failure} setting to fail on evaluation
+errors~\parencite{Braintrust:Comparison,Braintrust:CI}. The SDKs also provide
+an error handler that can log a zero score when a scorer does not
+run~\parencite{Braintrust:SDKPython,Braintrust:SDKTypeScript}.
+
+To block CI on score changes, teams write a custom \emph{reporter} that reads
+the run's summary (average score changes and counts of improvements and
+declines per score) and decides whether to fail the
+command~\parencite{Braintrust:CI,Braintrust:SDKPython,
+Braintrust:SDKTypeScript}.
+
+\subsection{Limitations}
+
+Braintrust can choose a baseline automatically~\parencite{Braintrust:Comparison},
+but that may pick a recent unapproved run rather than accepted production
+behavior. Comparing against a broken experiment hides repeated mistakes, so
+teams must verify their chosen baseline.
+
+Repeated trials stabilize the score estimate and expose
+variance~\parencite{Braintrust:SDKPython,Braintrust:Comparison}, yet the
+reviewed guide offers a comparison grade without explaining how it separates
+random noise from a real regression. Reported drops still need investigation
+before blaming a code change.
+
+Finally, while custom reporters can enforce CI rules, the reviewed workflow
+does not define how to allow known failures while catching further decline
+(such as an intermittent failure becoming permanent), nor a complete PR policy
+for missing scorer verdicts.
+
+\section{MLflow}
+\label{sec:case-mlflow}
+
+\subsection{Context}
+
+MLflow is an open-source platform for tracing, human review, datasets, and
+scoring. Evidence comes from its guides on regression testing, review queues,
+and datasets, plus its API reference~\parencite{MLflow:RegressionGuide,
+MLflow:ReviewQueues,MLflow:Datasets,MLflow:CompareEvaluations}.
+
+Databricks offers managed MLflow; this case also uses a Databricks guide for
+monitoring live traffic~\parencite{Databricks:QualityLoop}. Like Braintrust,
+MLflow evaluates outputs with code-based or LLM-judge
+\emph{scorers}~\parencite{MLflow:RegressionGuide}.
+
+\subsection{The Feedback Loop}
+
+MLflow's regression guide outlines a testing loop: inspect traces, capture
+failures, convert failures into tests, and run them in
+CI~\parencite{MLflow:RegressionGuide}. Databricks describes a related quality
+loop adding dataset curation and live-traffic
+scorers~\parencite{Databricks:QualityLoop}. Figure~\ref{fig:case-mlflow} maps
+these steps to CD4AI.
+
+\begin{figure}[H]
+  \centering
+  \input{figures/case-mlflow}
+  \caption{MLflow's feedback loop. The related Databricks quality loop also
+    describes applying scorers to live traffic during monitoring.}
+  \label{fig:case-mlflow}
+\end{figure}
+
+\paragraph{Monitoring.}
+MLflow logs interactions as traces covering inputs, outputs, model calls, tool
+use, and retrieval~\parencite{MLflow:RegressionGuide,Databricks:QualityLoop}.
+Thumbs-down ratings and other feedback logged on traces supply raw material for
+new tests~\parencite{MLflow:RegressionGuide}, and Databricks runs scorers on
+live traffic to catch recurring or new
+problems~\parencite{Databricks:QualityLoop}.
+
+\paragraph{Curation.}
+Review queues present selected traces alongside structured review questions
+that collect feedback or expected outputs directly on each
+trace~\parencite{MLflow:ReviewQueues}.
+
+Teams then export selected traces to an evaluation
+dataset~\parencite{MLflow:Datasets}, or write a test directly with the input
+and assertions~\parencite{MLflow:RegressionGuide}.
+
+\paragraph{Evaluation.}
+MLflow runs the application over evaluation data and applies the chosen
+scorers~\parencite{MLflow:RegressionGuide}. Retained cases test fixes, compare
+versions, and guard established behavior~\parencite{MLflow:RegressionGuide,
+MLflow:Datasets}.
+
+The regression guide runs retained cases as \texttt{pytest} tests on pull
+requests~\parencite{MLflow:RegressionGuide}.
+
+\subsection{Delivery Decisions}
+
+\paragraph{Interpretation.}
+For each scorer, MLflow provides an experimental function that compares two
+runs across the inputs they share using paired statistical tests (McNemar's
+test when all paired values are binary, and Wilcoxon signed-rank otherwise),
+along with an assertion helper that checks improvement at a chosen significance
+level~\parencite{MLflow:CompareEvaluations}. Unpaired rows are reported and
+excluded, and fewer than six paired values return an insufficient-pairs status.
+
+Paired tests ask whether scores changed systematically across shared inputs,
+so a regression on one input can go unnoticed---particularly if another input
+improves, as when four new failures offset four fixes under the same binary
+scorer. Detecting a reliability drop on a variable case still requires
+per-case comparison and repeated runs
+(Section~\ref{sec:cd4ai-result-interpretation}).
+
+\paragraph{Policy.}
+MLflow's regression guide keeps measuring separate from enforcing: dataset
+evaluations report aggregate metrics, while CI tests check fixed pass criteria
+and do not call the comparison function
+above~\parencite{MLflow:RegressionGuide}.
+
+In the guide's example, every scorer must pass on every case; any failed
+assertion fails \texttt{pytest} and blocks the pull request when required for
+merging~\parencite{MLflow:RegressionGuide}.
+
+\subsection{Limitations}
+
+MLflow connects observed failures to CI assertions, yet the illustrated
+assertion does not distinguish an unresolved known limitation from a new
+regression: any failing required check blocks CI, so a case added before its
+fix blocks unrelated pull requests until the defect is resolved.
+
+Reviewed MLflow sources specify no policy for keeping known limitations visible
+while blocking further decline, and leave PR handling of judge or scorer errors
+unspecified. Likewise, the improvement assertion helper checks for overall
+improvement rather than acting as a regression gate that allows unchanged
+performance.
+
+Finally, MLflow notes that LLM judges can be non-deterministic and recommends
+aligning judges with human feedback~\parencite{MLflow:RegressionGuide}. Even
+with an aligned judge, variation in the application itself means one passing
+run does not prove an intermittent bug is fixed.

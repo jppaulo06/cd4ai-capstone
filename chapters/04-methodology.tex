@@ -1,0 +1,159 @@
+% !TeX root = ../main.tex
+\chapter{Methodology}
+\label{chap:methodology}
+
+To answer the research questions in Section~\ref{sec:research-questions}, this
+study follows two research phases, summarized in
+Figure~\ref{fig:methodology-phases}. Phase~1 formulates and refines the CD4AI
+pattern to answer RQ1 (Section~\ref{sec:method-pattern}). Phase~2 selects and
+analyzes four cases to answer RQ2 (Section~\ref{sec:method-cases}).
+Section~\ref{sec:method-ai} documents how AI tools assisted the work.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/methodology-phases}
+  \caption{Research methodology organized into two phases, each addressing one
+    research question. Insights from case analysis also fed back into the
+    iterative refinement of the pattern.}
+  \label{fig:methodology-phases}
+\end{figure}
+
+\section{Phase 1: Pattern Formulation}
+\label{sec:method-pattern}
+
+To answer RQ1, we formulated and iteratively refined the CD4AI pattern. The
+idea originated in the author's professional work on AI-enabled systems. Its
+initial version connected three stages: a delivery test stage requiring a
+minimum aggregate pass rate (such as 95\%)~\parencite{Iasco:CD4AI:2026},
+production monitoring, and curation of failing executions into fixes and new
+tests.
+
+An early draft was presented at the MiniPLoP workshop at XP~2026, in
+Brazil~\parencite{Iasco:CD4AI:2026}. The workshop discussion kept the
+three-stage loop intact, offered presentation recommendations, and suggested
+examining MLflow as a candidate case.
+
+During this study, the pattern was revised using insights from professional
+practice, writing, review, and the case studies. The solution was formalized
+into three stages---with explicit responsibilities inside the evaluation
+stage---alongside concrete implementation options.
+Chapter~\ref{chap:cd4ai} presents this resulting specification, together with a
+worked example.
+
+The main conceptual change concerned how evaluation results inform delivery.
+Instead of prescribing a single aggregate pass-rate threshold such as 95\%, the
+revised pattern requires interpreting results against evidence of previous
+behavior and applying a team-defined delivery policy. Matched-case comparisons,
+known-limitation markers, and statistical tests (such as the stored-history
+example in Section~\ref{sec:cd4ai-result-interpretation}, inspired by
+professional practice) are presented as options rather than mandates.
+
+Other revisions sharpened stage boundaries. A monitoring flag marks a
+candidate interaction without confirming a defect. Likewise, curation prepares
+reusable evaluation cases, while fixing the application remains a development
+responsibility.
+
+\section{Phase 2: Case Study Analysis}
+\label{sec:method-cases}
+
+To answer RQ2, we selected four cases and examined how their workflows align
+with CD4AI. The study combines an inspectable reference implementation
+(Divination) with three external tools documented by their vendors: DeepEval
+with Confident AI, Braintrust, and MLflow with Databricks.
+
+\subsection{Case Selection}
+
+At the start of the project, we reviewed available tools for workflows that
+appeared to connect evaluation, monitoring, and curation. We selected tools
+that go beyond running evaluations to observe live use, review candidate
+interactions, and prepare reusable cases. Where an open-source framework relies
+on a companion platform for the full loop, both are examined together: DeepEval
+with Confident AI, and MLflow with Databricks for live monitoring.
+
+Selection was exploratory rather than a systematic survey. Braintrust and
+DeepEval were already known to the author, while MLflow was suggested at
+MiniPLoP. Other tools with related scope, such as Pydantic Evals (with Logfire)
+and LangSmith, were not examined. The four cases therefore support an
+analytical examination of concrete workflows rather than an estimate of
+industry-wide adoption.
+
+\subsection{Divination}
+\label{sec:method-divination}
+
+Divination is a conversational assistant that answers Dungeons \& Dragons
+questions using retrieval-augmented generation, originally developed as a
+capstone project by Luiz Carlos Costa da Silva~\parencite{Silva:Divination:2025}.
+To inspect a realization of CD4AI in code independent of commercial evaluation
+platforms, this work extended Divination with interaction storage, candidate
+detectors, a review panel, single-turn and multi-turn evaluation suites,
+baseline comparison, and a delivery-policy CI
+runner~\parencite{Divination:Monitoring,Divination:Evaluations,Divination:CI}.
+
+The runner works on a developer machine or in GitHub Actions without locking
+the workflow to a commercial platform, and a local Git hook can run the
+repository's non-API checks before pushing. DeepEval was chosen as the
+evaluation library to study it in practice, though another library could
+replace it. Because the author built this infrastructure to represent CD4AI,
+Divination illustrates implementation feasibility rather than independent
+adoption by another team.
+
+\subsection{Evidence Collection}
+\label{sec:method-evidence}
+
+For the three external tools, evidence consists of official guides and
+reference pages, each recorded with its access date; the author saved dated
+copies of the reviewed case pages on those dates. For Divination, evidence
+consists of source code and project documentation pinned to a fixed Git
+revision.
+
+The external tools were also tried in a test setting to understand their
+features, and DeepEval was exercised inside Divination. None of the four
+systems was operated over live production traffic for this study; Divination's
+interface examples use synthetic data.
+
+% TODO: Describe any further hands-on testing done before submission.
+
+Documentation establishes a recommended workflow or available feature, and
+source inspection establishes how a mechanism is coded. Neither establishes
+that a team operated the loop in production or improved product quality.
+Documentation may also be inaccurate or change in newer releases.
+
+\subsection{Analysis Procedure}
+\label{sec:method-analysis}
+\label{sec:method-refinement}
+
+The external platforms do not reference CD4AI; mapping their workflows to its
+elements is an analytical interpretation, not a claim of adoption. Each case
+was reviewed first for feedback-loop support (monitoring, curation, and
+pre-delivery evaluation) and second for how evaluation results connect to
+delivery decisions, especially when known limitations coexist with regression
+checks.
+
+When examining delivery mechanisms, we separated technical capabilities from
+team policy. A failed assertion or CI hook shows that a tool can fail a check,
+but blocking delivery still depends on team rules and enforcement. Whenever
+reviewed sources left a policy unspecified, we recorded an evidence gap rather
+than assuming the feature was absent.
+
+To keep Chapter~\ref{chap:case-studies} consistent, every case follows the same
+four subsections: \emph{Context} (system scope and sources), \emph{The Feedback
+Loop} (monitoring, curation, and evaluation execution), \emph{Delivery
+Decisions} (result interpretation and delivery policy), and \emph{Limitations}
+(unresolved gaps and team-owned decisions).
+
+Finally, Chapter~\ref{chap:analysis} compares all four cases side by side and
+synthesizes recurring findings. To avoid treating an author-built prototype as
+independent evidence, recurring themes rely on at least two external tools,
+using Divination only as an illustration. Chapter~\ref{chap:discussion} then
+uses these findings to answer RQ1 and RQ2 and analyze threats to validity.
+
+\section{Use of AI Tools}
+\label{sec:method-ai}
+
+AI assistants (Claude Code, OpenAI Codex, and Google Antigravity) supported
+this work during Divination's evaluation implementation, documentation review,
+consistency checks, and English prose editing.
+
+The author selected all cases and primary sources, made every design and
+analytical decision, and bears full responsibility for verifying cited sources,
+code, and the final text.

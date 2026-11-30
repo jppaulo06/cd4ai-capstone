@@ -1,0 +1,66 @@
+% Included inside a figure environment in Chapter 4 (Methodology).
+\begin{tikzpicture}[
+  phasebox/.style={
+    draw, rounded corners=4pt, line width=0.8pt,
+    inner sep=0pt, align=center
+  },
+  stepbox/.style={
+    draw=black!35, fill=white, rounded corners=2.5pt, line width=0.55pt,
+    text width=5.45cm, minimum height=1.0cm,
+    inner sep=6pt, align=center, font=\footnotesize
+  },
+  rqbox/.style={
+    draw, rounded corners=3pt, line width=0.75pt,
+    text width=5.2cm, minimum height=0.78cm,
+    inner sep=5pt, align=center, font=\footnotesize\bfseries
+  },
+  flow/.style={->, >=stealth, line width=0.75pt, draw=black!70},
+  iter/.style={->, >=stealth, dashed, line width=0.7pt, draw=black!55}
+]
+  % Phase 1 container (left)
+  \node[phasebox, draw=blue!55!black, fill=blue!4,
+        minimum width=6.2cm, minimum height=6.35cm] (p1) at (0,0.05) {};
+  \node[font=\small\bfseries, text=blue!55!black] at (0,2.78)
+    {Phase 1: Pattern Formulation};
+
+  \node[stepbox] (p1s1) at (0,1.72)
+    {\textbf{Step 1.1: Initial Draft}\\[3pt]Practice \& MiniPLoP (XP 2026)};
+  \node[stepbox] (p1s2) at (0,0.02)
+    {\textbf{Step 1.2: Formalization}\\[3pt]Stages, responsibilities \& options};
+  \node[stepbox, fill=blue!8, draw=blue!45!black] (p1out) at (0,-1.72)
+    {\textbf{Output: CD4AI Pattern}\\[3pt](Chapter~\ref{chap:cd4ai})};
+
+  \draw[flow] (p1s1.south) -- (p1s2.north);
+  \draw[flow] (p1s2.south) -- (p1out.north);
+
+  % Phase 2 container (right)
+  \node[phasebox, draw=teal!55!black, fill=teal!4,
+        minimum width=6.2cm, minimum height=6.35cm] (p2) at (8.05,0.05) {};
+  \node[font=\small\bfseries, text=teal!55!black] at (8.05,2.78)
+    {Phase 2: Case Study Analysis};
+
+  \node[stepbox] (p2s1) at (8.05,1.72)
+    {\textbf{Step 2.1: Selection \& Evidence}\\[3pt]Divination + 3 platforms (docs)};
+  \node[stepbox] (p2s2) at (8.05,0.02)
+    {\textbf{Step 2.2: Mapping \& Comparison}\\[3pt]Four-part template \& synthesis};
+  \node[stepbox, fill=teal!8, draw=teal!45!black] (p2out) at (8.05,-1.72)
+    {\textbf{Output: Cases \& Analysis}\\[3pt](Chapters~\ref{chap:case-studies}--\ref{chap:analysis})};
+
+  \draw[flow] (p2s1.south) -- (p2s2.north);
+  \draw[flow] (p2s2.south) -- (p2out.north);
+
+  % Between-phase arrows
+  \draw[flow] (3.10,0.72) -- node[above=3pt, font=\scriptsize, align=center]
+    {Guides\\mapping} (4.95,0.72);
+  \draw[iter] (4.95,-0.52) -- node[below=3pt, font=\scriptsize, align=center]
+    {Iterative\\refinement} (3.10,-0.52);
+
+  % RQ answer boxes below
+  \node[rqbox, draw=blue!55!black, fill=blue!10, text=blue!55!black] (rq1) at (0,-4.05)
+    {Answers RQ1 (Chapter~\ref{chap:discussion})};
+  \node[rqbox, draw=teal!55!black, fill=teal!10, text=teal!55!black] (rq2) at (8.05,-4.05)
+    {Answers RQ2 (Chapter~\ref{chap:discussion})};
+
+  \draw[flow] (p1out.south) -- (rq1.north);
+  \draw[flow] (p2out.south) -- (rq2.north);
+\end{tikzpicture}

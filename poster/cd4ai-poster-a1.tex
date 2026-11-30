@@ -1,0 +1,479 @@
+% A1 Vertical (594mm x 841mm) Academic Poster — CD4AI (MAC0499, IME-USP)
+% Compile with: pdflatex cd4ai-poster-a1.tex (run twice for equal-height alignment)
+\documentclass[12pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{libertinus}
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage[
+  paperwidth=594mm,
+  paperheight=841mm,
+  margin=16mm
+]{geometry}
+
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, fit}
+\usepackage{tcolorbox}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% -----------------------------------------------------------------------------
+% Color Palette (aligned with thesis blue / teal / orange stage palette)
+% -----------------------------------------------------------------------------
+\definecolor{posterBg}{HTML}{F3F6FA}
+\definecolor{posterNavy}{HTML}{14284B}
+\definecolor{posterNavyLight}{HTML}{234175}
+\definecolor{posterIce}{HTML}{D8E5F8}
+\definecolor{posterInk}{HTML}{1E293B}
+\definecolor{posterMuted}{HTML}{475569}
+\definecolor{posterBorder}{HTML}{D3DCE8}
+
+% Stage colors
+\definecolor{stageEval}{HTML}{1D4ED8}
+\definecolor{stageEvalBg}{HTML}{EFF6FF}
+\definecolor{stageEvalBd}{HTML}{93C5FD}
+
+\definecolor{stageMon}{HTML}{0F766E}
+\definecolor{stageMonBg}{HTML}{F0FDFA}
+\definecolor{stageMonBd}{HTML}{5EEAD4}
+
+\definecolor{stageCur}{HTML}{C2410C}
+\definecolor{stageCurBg}{HTML}{FFF7ED}
+\definecolor{stageCurBd}{HTML}{FDBA74}
+
+% Status pill colors
+\definecolor{pillGreenBg}{HTML}{DCFCE7}
+\definecolor{pillGreenBd}{HTML}{86EFAC}
+\definecolor{pillGreenTx}{HTML}{166534}
+
+\definecolor{pillAmberBg}{HTML}{FEF3C7}
+\definecolor{pillAmberBd}{HTML}{FCD34D}
+\definecolor{pillAmberTx}{HTML}{92400E}
+
+\definecolor{pillBlueBg}{HTML}{DBEAFE}
+\definecolor{pillBlueBd}{HTML}{93C5FD}
+\definecolor{pillBlueTx}{HTML}{1E40AF}
+
+\definecolor{pillRedBg}{HTML}{FEE2E2}
+\definecolor{pillRedBd}{HTML}{FCA5A5}
+\definecolor{pillRedTx}{HTML}{991B1B}
+
+\definecolor{pillGrayBg}{HTML}{E2E8F0}
+\definecolor{pillGrayBd}{HTML}{CBD5E1}
+\definecolor{pillGrayTx}{HTML}{475569}
+
+\pagecolor{posterBg}
+\color{posterInk}
+
+% -----------------------------------------------------------------------------
+% Typography Helpers
+% -----------------------------------------------------------------------------
+\newcommand{\pbody}{\fontsize{19.5}{26}\selectfont}
+\newcommand{\psmall}{\fontsize{17}{22.5}\selectfont}
+\newcommand{\ptiny}{\fontsize{14.8}{19.5}\selectfont}
+\newcommand{\psec}{\fontsize{25}{29.5}\selectfont\bfseries}
+\newcommand{\psep}{\hspace{5mm}\textperiodcentered\hspace{5mm}}
+
+\setlist[itemize]{
+  leftmargin=1.15em,
+  itemsep=8pt,
+  topsep=4pt,
+  parsep=0pt,
+  label={\tikz[baseline=-0.5ex]\fill[posterNavyLight] (0,0) rectangle (0.34em,0.34em);}
+}
+
+% Status pill helper for the comparison matrix
+\newcommand{\statuspill}[4]{%
+  \tikz[baseline=(n.base)]{%
+    \node[
+      rounded corners=3.5pt,
+      fill=#1,
+      draw=#2,
+      line width=0.85pt,
+      inner xsep=6.5pt,
+      inner ysep=3.8pt,
+      font=\fontsize{14.5}{16.5}\selectfont\bfseries,
+      text=#3
+    ] (n) {#4};%
+  }%
+}
+\newcommand{\pillSup}{\statuspill{pillGreenBg}{pillGreenBd}{pillGreenTx}{Suportado}}
+\newcommand{\pillPart}{\statuspill{pillAmberBg}{pillAmberBd}{pillAmberTx}{Parcial}}
+\newcommand{\pillTeam}{\statuspill{pillBlueBg}{pillBlueBd}{pillBlueTx}{Equipe define}}
+\newcommand{\pillNone}{\statuspill{pillGrayBg}{pillGrayBd}{pillGrayTx}{Não impl.}}
+\newcommand{\pillUnsp}{\statuspill{pillGrayBg}{pillGrayBd}{pillGrayTx}{Não espec.}}
+
+% Reusable card style (base tcolorbox, crisp academic editorial styling)
+\tcbset{
+  postercard/.style={
+    colback=white,
+    colframe=posterBorder,
+    boxrule=1pt,
+    arc=4.5mm,
+    left=9mm,
+    right=9mm,
+    top=6.5mm,
+    bottom=7mm,
+    coltitle=posterNavy,
+    fonttitle=\psec,
+    colbacktitle=posterBg,
+    titlerule=0.8pt,
+    toptitle=4mm,
+    bottomtitle=4mm,
+    lefttitle=9mm,
+    righttitle=9mm,
+    before skip=0pt,
+    after skip=0pt
+  }
+}
+
+\newlength{\rowgap}
+\setlength{\rowgap}{7.8mm}
+
+\begin{document}
+
+% =============================================================================
+% HEADER BANNER (Institutional + Title + Authors + QR Code)
+% =============================================================================
+\begin{tcolorbox}[
+  colback=posterNavy,
+  colframe=posterNavy,
+  boxrule=0pt,
+  arc=5mm,
+  left=12mm, right=10mm, top=8.5mm, bottom=8.5mm,
+  before skip=0pt, after skip=0pt
+]
+  \begin{minipage}[c]{0.81\linewidth}
+    {\fontsize{17}{21}\selectfont\bfseries\color{posterIce}%
+      UNIVERSIDADE DE SÃO PAULO\psep
+      INSTITUTO DE MATEMÁTICA E ESTATÍSTICA (IME-USP)\psep
+      MAC0499}
+    \vspace{6mm}
+
+    {\fontsize{47}{54}\selectfont\bfseries\color{white}%
+      CD4AI: Um Padrão para Avaliação Contínua\\[1.5mm]
+      de Sistemas com Inteligência Artificial}
+    \vspace{6mm}
+
+    {\fontsize{21.5}{27}\selectfont\color{white}%
+      \textbf{João Paulo Iasco}\hspace{11mm}%
+      {\color{posterIce}Orientador: Dr.\ Renato Cordeiro Ferreira\psep
+      Coorientador: Prof.\ Dr.\ Alfredo Goldman vel Lejbman}}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.165\linewidth}
+    \centering
+    \begin{tcolorbox}[
+      colback=white,
+      colframe=posterIce,
+      boxrule=1pt,
+      arc=3.5mm,
+      left=2.5mm, right=2.5mm, top=2.5mm, bottom=2.2mm,
+      halign=center,
+      before skip=0pt, after skip=0pt
+    ]
+      \resizebox{0.94\linewidth}{!}{\input{qr-repo.tex}}\\[2.2mm]
+      {\fontsize{13}{15.5}\selectfont\bfseries\color{posterNavy}Monografia e código}\\[-0.3mm]
+      {\fontsize{10.4}{13}\selectfont\color{posterMuted}\texttt{jppaulo06/cd4ai-capstone}}
+    \end{tcolorbox}
+  \end{minipage}%
+\end{tcolorbox}
+
+\vspace{\rowgap}
+
+% =============================================================================
+% ROW 1: O PROBLEMA  |  OBJETIVO E METODOLOGIA
+% =============================================================================
+\noindent
+\begin{minipage}[t]{0.491\linewidth}
+  \begin{tcolorbox}[postercard, title={O Problema}, equal height group=row1]
+    \pbody
+    Aplicações com \emph{modelos de linguagem} (LLMs) mudam de comportamento rapidamente por meio de \emph{prompts}, contexto recuperado, ferramentas e orquestração --- \textbf{sem retreinamento}.
+    \vspace{4mm}
+    \begin{itemize}
+      \item \textbf{Entradas abertas e saídas probabilísticas:} testes escritos antes do \emph{deploy} não antecipam todos os modos de falha em uso real.
+      \item \textbf{Regressões silenciosas:} um ajuste de \emph{prompt} ou atualização de modelo pode degradar casos que antes funcionavam.
+      \item \textbf{Sinal ambíguo no CI:} conforme a suite cresce, fica difícil distinguir uma \textbf{nova regressão} de uma \textbf{limitação já conhecida}.
+    \end{itemize}
+  \end{tcolorbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.491\linewidth}
+  \begin{tcolorbox}[postercard, title={Objetivo, Perguntas e Metodologia}, equal height group=row1]
+    \pbody
+    Formular o padrão \textbf{CD4AI} (\emph{Continuous Delivery for AI}) para conectar falhas observadas em uso às decisões de entrega contínua e estudar como ferramentas reais suportam esse ciclo.
+    \vspace{4mm}
+    \begin{itemize}
+      \item \textbf{QP1 (Padrão):} Como estruturar um padrão que transforme falhas de uso em casos reutilizáveis de avaliação na entrega contínua?
+      \item \textbf{QP2 (Prática):} Como ferramentas e fluxos existentes suportam --- ou deixam em aberto --- as responsabilidades do CD4AI?
+      \item \textbf{Método:} Protótipo de referência inspecionável (\textbf{Divination}) somado à análise documental (até nov./2026) de \textbf{DeepEval + Confident AI}, \textbf{Braintrust} e \textbf{MLflow + Databricks}.
+    \end{itemize}
+  \end{tcolorbox}
+\end{minipage}
+
+\vspace{\rowgap}
+
+% =============================================================================
+% ROW 2 (FULL WIDTH HERO): O PADRÃO CD4AI
+% =============================================================================
+\begin{tcolorbox}[postercard, title={O Padrão CD4AI: Ciclo de Feedback em Três Estágios}, bottom=6.5mm]
+  \centering
+  \begin{tikzpicture}[
+    panel/.style={
+      rounded corners=5mm,
+      line width=1.6pt,
+      minimum width=155mm,
+      minimum height=80mm,
+      anchor=north
+    },
+    stagehead/.style={
+      font=\fontsize{23.5}{27}\selectfont\bfseries,
+      anchor=north,
+      inner sep=0pt
+    },
+    stagesub/.style={
+      font=\fontsize{16.5}{20}\selectfont\itshape,
+      text=posterMuted,
+      anchor=north,
+      inner sep=0pt
+    },
+    stepbox/.style={
+      rounded corners=2.8mm,
+      line width=0.9pt,
+      draw=black!22,
+      fill=white,
+      text width=139mm,
+      align=left,
+      anchor=north,
+      font=\fontsize{17.5}{22.5}\selectfont,
+      inner xsep=5.5mm,
+      inner ysep=3.2mm,
+      minimum height=16.5mm
+    },
+    flow/.style={
+      -{Stealth[length=5.5mm, width=4.2mm]},
+      line width=2.2pt,
+      draw=posterNavy
+    },
+    trans/.style={
+      font=\fontsize{15.5}{19}\selectfont\bfseries,
+      text=posterNavy,
+      align=center,
+      fill=white,
+      inner sep=2.5pt
+    }
+  ]
+    % Three stage panels (total width: 3*155 + 2*34 = 533mm)
+    \node[panel, draw=stageEval, fill=stageEvalBg] (p1) at (0,0) {};
+    \node[panel, draw=stageMon,  fill=stageMonBg]  (p2) at (189mm,0) {};
+    \node[panel, draw=stageCur,  fill=stageCurBg]  (p3) at (378mm,0) {};
+
+    % Stage headers
+    \node[stagehead, text=stageEval] at (0,-4.5mm) {1.\ Avaliação};
+    \node[stagesub]                  at (0,-12.5mm) {No pipeline de entrega (CI)};
+
+    \node[stagehead, text=stageMon]  at (189mm,-4.5mm) {2.\ Monitoramento};
+    \node[stagesub]                  at (189mm,-12.5mm) {Durante o uso em produção};
+
+    \node[stagehead, text=stageCur]  at (378mm,-4.5mm) {3.\ Curadoria};
+    \node[stagesub]                  at (378mm,-12.5mm) {Revisão humana e retenção};
+
+    % Stage 1 core elements
+    \node[stepbox, draw=stageEvalBd] at (0,-20mm)
+      {\textbf{1a.\ Execução:} roda os casos retidos a cada mudança proposta.};
+    \node[stepbox, draw=stageEvalBd] at (0,-39.5mm)
+      {\textbf{1b.\ Interpretação:} compara resultados com evidência do comportamento anterior.};
+    \node[stepbox, draw=stageEvalBd] at (0,-59mm)
+      {\textbf{1c.\ Política de entrega:} aplica a regra da equipe para liberar ou bloquear.};
+
+    % Stage 2 core elements
+    \node[stepbox, draw=stageMonBd] at (189mm,-20mm)
+      {\textbf{Registro:} captura entradas, respostas, contexto e metadados de versão.};
+    \node[stepbox, draw=stageMonBd] at (189mm,-39.5mm)
+      {\textbf{Sinais:} combina feedback de usuários, detectores e avaliadores online.};
+    \node[stepbox, draw=stageMonBd] at (189mm,-59mm)
+      {\textbf{Seleção:} escolhe interações candidatas (incluindo amostragem).};
+
+    % Stage 3 core elements
+    \node[stepbox, draw=stageCurBd] at (378mm,-20mm)
+      {\textbf{Revisão:} pessoas inspecionam interações selecionadas e confirmam defeitos.};
+    \node[stepbox, draw=stageCurBd] at (378mm,-39.5mm)
+      {\textbf{Expectativa:} definem comportamento esperado ou critérios de avaliação.};
+    \node[stepbox, draw=stageCurBd] at (378mm,-59mm)
+      {\textbf{Retenção:} promovem problemas confirmados a casos reutilizáveis no conjunto.};
+
+    % Forward arrows (generous 34mm gaps)
+    \draw[flow] (p1.east) -- node[trans, above=3.5mm] {Publica se\\permitido} (p2.west);
+    \draw[flow] (p2.east) -- node[trans, above=3.5mm] {Interações\\candidatas} (p3.west);
+
+    % Feedback return arrow
+    \draw[flow, rounded corners=4mm]
+      (p3.south) -- ++(0,-12mm)
+      -- node[trans, fill=white, inner xsep=7mm]
+         {Casos curados e reutilizáveis alimentam as próximas execuções no pipeline de entrega}
+      ($(p1.south)+(0,-12mm)$) -- (p1.south);
+  \end{tikzpicture}
+
+  \vspace{5mm}
+  % Delivery policy decision strip
+  \begin{tcolorbox}[
+    colback=posterBg,
+    colframe=posterBorder,
+    boxrule=0.7pt,
+    arc=3mm,
+    left=6.5mm, right=6.5mm, top=4.2mm, bottom=4.2mm,
+    before skip=0pt, after skip=0pt
+  ]
+    \psmall
+    \textbf{\color{posterNavy}Decisão frente ao comportamento anterior:}\hspace{5mm}%
+    \statuspill{pillGreenBg}{pillGreenBd}{pillGreenTx}{Não bloqueia}\hspace{2mm}%
+    passa ou melhora\hspace{6.5mm}%
+    \statuspill{pillAmberBg}{pillAmberBd}{pillAmberTx}{Limitação conhecida}\hspace{2mm}%
+    falha prévia rastreada\hspace{6.5mm}%
+    \statuspill{pillRedBg}{pillRedBd}{pillRedTx}{Bloqueia entrega}\hspace{2mm}%
+    nova regressão, piora ou execução incompleta
+  \end{tcolorbox}
+\end{tcolorbox}
+
+\vspace{\rowgap}
+
+% =============================================================================
+% ROW 3: COMPARAÇÃO DOS 4 CASOS  |  ESTUDO DE CASO: DIVINATION
+% =============================================================================
+\noindent
+\begin{minipage}[t]{0.491\linewidth}
+  \begin{tcolorbox}[postercard, title={Análise Comparativa dos Quatro Casos}, equal height group=row3]
+    \psmall
+    {\color{posterMuted}Comparação entre o protótipo em código (\emph{Impl.}) e três plataformas analisadas via documentação (\emph{Docs}). Os rótulos refletem o que consta na evidência revisada, não uma nota de qualidade.}
+    \vspace{5.5mm}
+
+    {\centering
+    \renewcommand{\arraystretch}{1.60}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}
+      >{\raggedright\arraybackslash}p{0.31\linewidth}
+      *{4}{>{\centering\arraybackslash}p{0.155\linewidth}}
+    @{}}
+      \toprule
+      {\fontsize{16}{19.5}\selectfont\bfseries\color{posterNavy}Dimensão do CD4AI} &
+      {\fontsize{14.5}{18}\selectfont\bfseries\color{posterNavy}Divination}\newline{\fontsize{12.5}{15}\selectfont\color{posterMuted}(Impl.)} &
+      {\fontsize{14.5}{18}\selectfont\bfseries\color{posterNavy}DeepEval +}\newline{\fontsize{14.5}{18}\selectfont\bfseries\color{posterNavy}Confident AI}\newline{\fontsize{12.5}{15}\selectfont\color{posterMuted}(Docs)} &
+      {\fontsize{14.5}{18}\selectfont\bfseries\color{posterNavy}Braintrust}\newline{\fontsize{12.5}{15}\selectfont\color{posterMuted}(Docs)} &
+      {\fontsize{14.5}{18}\selectfont\bfseries\color{posterNavy}MLflow +}\newline{\fontsize{14.5}{18}\selectfont\bfseries\color{posterNavy}Databricks}\newline{\fontsize{12.5}{15}\selectfont\color{posterMuted}(Docs)} \\
+      \midrule
+      {\fontsize{16.5}{20}\selectfont\bfseries 1a.\ Execução em CI} & \pillSup & \pillSup & \pillSup & \pillSup \\
+      \arrayrulecolor{black!12}\midrule[0.4pt]\arrayrulecolor{black}
+      {\fontsize{16.5}{20}\selectfont\bfseries 1b.\ Interpretação} & \pillPart & \pillPart & \pillSup & \pillPart \\
+      \arrayrulecolor{black!12}\midrule[0.4pt]\arrayrulecolor{black}
+      {\fontsize{16.5}{20}\selectfont\bfseries 1c.\ Política de entrega} & \pillSup & \pillTeam & \pillTeam & \pillTeam \\
+      \arrayrulecolor{black!12}\midrule[0.4pt]\arrayrulecolor{black}
+      {\fontsize{16.5}{20}\selectfont\bfseries 2.\ Monitoramento} & \pillSup & \pillSup & \pillSup & \pillSup \\
+      \arrayrulecolor{black!12}\midrule[0.4pt]\arrayrulecolor{black}
+      {\fontsize{16.5}{20}\selectfont\bfseries 3.\ Curadoria} & \pillSup & \pillSup & \pillSup & \pillSup \\
+      \midrule
+      {\fontsize{16.5}{20}\selectfont\bfseries Variabilidade (exec.)} & \pillNone & \pillPart & \pillPart & \pillUnsp \\
+      \arrayrulecolor{black!12}\midrule[0.4pt]\arrayrulecolor{black}
+      {\fontsize{16.5}{20}\selectfont\bfseries Avaliações incompletas} & \pillSup & \pillPart & \pillPart & \pillPart \\
+      \bottomrule
+    \end{tabular}\par}
+
+    \vspace{4.5mm}
+    {\raggedright\ptiny\color{posterMuted}%
+      \textbf{Legenda:} \textbf{Suportado} = oferecido diretamente na evidência;\;
+      \textbf{Parcial} = cobre parte do aspecto;\;
+      \textbf{Equipe define} = oferece ganchos de CI, mas a regra de bloqueio é da equipe;\;
+      \textbf{Não impl.\ / Não espec.} = ausente no código / não descrito na documentação revisada.\par}
+
+    \vspace{5.5mm}
+    \begin{tcolorbox}[
+      colback=stageEvalBg,
+      colframe=stageEvalBd,
+      boxrule=0.85pt,
+      arc=3mm,
+      left=6.5mm, right=6.5mm, top=4.5mm, bottom=4.5mm,
+      before skip=0pt, after skip=0pt
+    ]
+      \psmall
+      \textbf{\color{stageEval}Divisão principal:} Execução em CI (1a), monitoramento (2) e curadoria (3) têm amplo suporte nos quatro casos. Já a \textbf{interpretação (1b)} e a \textbf{política de entrega (1c)} divergem fortemente --- a regra de bloqueio permanece a cargo da equipe em todos os casos externos.
+    \end{tcolorbox}
+  \end{tcolorbox}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.491\linewidth}
+  \begin{tcolorbox}[postercard, title={Protótipo de Referência: Divination}, equal height group=row3]
+    \psmall
+    {\color{posterMuted}Infraestrutura de CD4AI construída sobre um assistente de perguntas e respostas com RAG (regras de jogo), usada para ilustrar o ciclo completo em código.}
+    \vspace{4mm}
+
+    \begin{center}
+      \begin{tikzpicture}
+        \node[
+          draw=posterBorder,
+          line width=1.1pt,
+          rounded corners=3mm,
+          fill=black!90,
+          inner sep=1.5mm
+        ] {\includegraphics[width=0.94\linewidth]{divination-review-crop.png}};
+      \end{tikzpicture}
+      \\[2.5mm]
+      {\ptiny\color{posterMuted}\textit{Painel de curadoria do Divination: amostragem estratificada com sinal de número não suportado (\texttt{10d6} vs.\ \texttt{8d6}), feedback negativo e confirmação de defeito.}}
+    \end{center}
+    \vspace{3mm}
+
+    \psmall
+    \begin{itemize}[itemsep=6pt]
+      \item \textbf{Monitoramento + curadoria:} combina detectores heurísticos, feedback de usuários e amostragem estratificada (sinalizadas + não sinalizadas) para estimar precisão e cobertura.
+      \item \textbf{Avaliação em CI:} suite \emph{single-turn} por PR e \emph{multi-turn} semanal, com política explícita em \texttt{policy.json} que distingue regressões, limitações conhecidas e execuções incompletas.
+    \end{itemize}
+  \end{tcolorbox}
+\end{minipage}
+
+\vspace{\rowgap}
+
+% =============================================================================
+% ROW 4 (BOTTOM FULL WIDTH): PRINCIPAIS ACHADOS E CONCLUSÃO
+% =============================================================================
+\begin{tcolorbox}[
+  colback=posterNavy,
+  colframe=posterNavy,
+  boxrule=0pt,
+  arc=4.5mm,
+  left=10.5mm, right=10.5mm, top=8mm, bottom=8.5mm,
+  before skip=0pt, after skip=0pt
+]
+  {\fontsize{25}{29}\selectfont\bfseries\color{white}Principais Achados e Conclusão}
+  \vspace{5mm}
+
+  \noindent
+  \begin{minipage}[t]{0.314\linewidth}
+    {\fontsize{20}{24.5}\selectfont\bfseries\color{posterIce}1.\ Curadoria humana no centro}\\[2.8mm]
+    {\fontsize{18}{24}\selectfont\color{white}%
+      Todos os fluxos externos ligam rastros de produção, revisões humanas e conjuntos de avaliação em CI. A automação auxilia triagem e roteamento, mas a definição do comportamento esperado continua humana.}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.314\linewidth}
+    {\fontsize{20}{24.5}\selectfont\bfseries\color{posterIce}2.\ Lacuna na decisão de entrega}\\[2.8mm]
+    {\fontsize{18}{24}\selectfont\color{white}%
+      Apenas o Braintrust anexa variações de pontuação ao PR por padrão; regras para limitações conhecidas, variabilidade entre execuções e avaliações incompletas exigem desenho explícito da equipe.}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{0.314\linewidth}
+    {\fontsize{20}{24.5}\selectfont\bfseries\color{posterIce}3.\ Trade-offs e escopo}\\[2.8mm]
+    {\fontsize{18}{24}\selectfont\color{white}%
+      Na prática, equipes equilibram custo de chamadas de modelo, tempo de espera no CI, manutenção da suite e dependência de APIs externas. Os achados mostram ajuste descritivo e viabilidade, não ganho medido em produção.}
+  \end{minipage}
+\end{tcolorbox}
+
+\end{document}

@@ -1,0 +1,177 @@
+% !TeX root = ../main.tex
+\chapter{Analysis}
+\label{chap:analysis}
+
+This chapter synthesizes the four cases from Chapter~\ref{chap:case-studies}.
+Section~\ref{sec:discussion-comparison} compares them across CD4AI's three
+stages---breaking the evaluation stage into execution, result interpretation,
+and delivery policy---and two operational concerns.
+Section~\ref{sec:discussion-findings} identifies recurring findings across the
+external workflows. Chapter~\ref{chap:discussion} then discusses operational
+trade-offs, answers to the research questions, and threats to validity.
+
+\section{Cross-Case Comparison}
+\label{sec:discussion-comparison}
+
+Table~\ref{tab:cross-case-comparison} summarizes how the four cases map to
+CD4AI's three stages and evaluation responsibilities
+(Section~\ref{sec:cd4ai-solution}) and to two cross-cutting operational
+concerns: run-to-run variability and incomplete assessments. Column headers
+distinguish Divination's source code (\emph{Impl.}) from the three external
+platforms analyzed through archived documentation (\emph{Docs}).
+
+Cell labels describe what appears in the reviewed evidence rather than a
+compliance score: \emph{Supported} (directly provided), \emph{Partial} (covers
+part of the concern, leaving key parts or decision rules to the team),
+\emph{Team-defined} (provides CI hooks, but leaves the blocking rule to the
+team), \emph{Not implemented} (verified absent in the source code), or
+\emph{Unspecified} (not mentioned in the reviewed documentation---an evidence
+gap, not proof that the tool lacks the feature). For the evaluation rows
+(1a--1c), \emph{Supported} requires evidence attached to a proposed change's
+delivery decision; comparisons outside the pipeline are noted as supplementary.
+
+\begin{table}[p]
+  \centering
+  \caption{Cross-case comparison across CD4AI's three stages---with the
+    evaluation stage broken into execution, result interpretation, and delivery
+    policy (top)---and two operational concerns (bottom). Column headers show
+    evidence kind: implementation (Impl.) vs.\ archived documentation (Docs).
+    Cells summarize Chapter~\ref{chap:case-studies}, where primary sources are
+    cited.}
+  \label{tab:cross-case-comparison}
+  \newcommand{\statuspill}[4]{%
+    \tikz[baseline=(n.base)]{%
+      \node[rounded corners=2pt, fill=#1, draw=#2, line width=0.45pt,
+            inner xsep=3.5pt, inner ysep=1.6pt, font=\scriptsize\bfseries,
+            text=#3] (n) {#4};%
+    }%
+  }
+  \newcommand{\pillSup}{\statuspill{green!10}{green!45!black!35}{green!45!black}{Supported}}
+  \newcommand{\pillPart}{\statuspill{orange!12}{orange!75!black!35}{orange!75!black}{Partial}}
+  \newcommand{\pillTeam}{\statuspill{blue!8}{blue!55!black!35}{blue!55!black}{Team-defined}}
+  \newcommand{\pillNone}{\statuspill{black!6}{black!25}{black!60}{Not implemented}}
+  \newcommand{\pillUnsp}{\statuspill{black!6}{black!25}{black!60}{Unspecified}}
+  \newcommand{\cellnote}[1]{\newline\vspace{1pt}{\scriptsize\color{black!78}#1}}
+  \newcommand{\subrule}{\arrayrulecolor{black!15}\midrule[0.35pt]\arrayrulecolor{black}}
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}
+    >{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\arraybackslash}p{0.165\linewidth}
+    *{4}{>{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\arraybackslash}p{0.184\linewidth}}
+  @{}}
+    \toprule
+    \textbf{Dimension} &
+    \textbf{Divination}\newline{\scriptsize\color{black!60}Impl., Sec.~\ref{sec:case-divination}} &
+    \textbf{DeepEval +}\newline\textbf{Confident AI}\newline{\scriptsize\color{black!60}Docs, Sec.~\ref{sec:case-deepeval}} &
+    \textbf{Braintrust}\newline{\scriptsize\color{black!60}Docs, Sec.~\ref{sec:case-braintrust}} &
+    \textbf{MLflow +}\newline\textbf{Databricks}\newline{\scriptsize\color{black!60}Docs, Sec.~\ref{sec:case-mlflow}} \\
+    \midrule
+    \textbf{1a.\ Evaluation:}\newline\textbf{Execution} &
+    \pillSup\cellnote{Single-turn PR suite; weekly multi-turn supplement.} &
+    \pillSup\cellnote{DeepEval runs retained goldens in CI.} &
+    \pillSup\cellnote{CLI or GitHub Action on PRs; merge-gate setup left to team.} &
+    \pillSup\cellnote{Evaluation tests run in CI on PRs.} \\
+    \subrule
+    \textbf{1b.\ Evaluation:}\newline\textbf{Interpretation} &
+    \pillPart\cellnote{No stored baseline in PR runs; per-case diff only where one is kept.} &
+    \pillPart\cellnote{UI diffs in Experiments outside CI; PR check uses thresholds.} &
+    \pillSup\cellnote{PR diffs vs.\ manual or automatic baseline.} &
+    \pillPart\cellnote{Paired tests across shared inputs; PR guide uses absolute assertions.} \\
+    \subrule
+    \textbf{1c.\ Evaluation:}\newline\textbf{Delivery policy} &
+    \pillSup\cellnote{Shipped policy fails CI on specified outcomes (\texttt{policy.json}).} &
+    \pillTeam\cellnote{Thresholds fail CI; flaky option; decline rule unspecified.} &
+    \pillTeam\cellnote{PR comment; score blocking needs custom reporter.} &
+    \pillTeam\cellnote{Required test check blocks PR; limitation rule unspecified.} \\
+    \subrule
+    \textbf{2.\ Monitoring} &
+    \pillSup\cellnote{Logs, detectors, user feedback, and sampling.} &
+    \pillSup\cellnote{Online metrics, classifiers, Signals, Drift, feedback.} &
+    \pillSup\cellnote{Traces, Dashboards, Patterns, user feedback.} &
+    \pillSup\cellnote{Traces and feedback; Databricks adds live scorers.} \\
+    \subrule
+    \textbf{3.\ Curation} &
+    \pillSup\cellnote{Review panel (flags shown); manual dataset entry.} &
+    \pillSup\cellnote{Review queues, workflow routing, dataset finalization.} &
+    \pillSup\cellnote{Human review; team adds traces to datasets.} &
+    \pillSup\cellnote{Review queues; export traces or write tests.} \\
+    \midrule
+    \textbf{Run-to-run}\newline\textbf{variability} &
+    \pillNone\cellnote{Single run per case; no repeated runs.} &
+    \pillPart\cellnote{Repeats each case several times; decision rule left to team.} &
+    \pillPart\cellnote{Repeated trials by input; decision rule left to team.} &
+    \pillUnsp\cellnote{Judge variation noted; repeated-case runs not described.} \\
+    \subrule
+    \textbf{Incomplete}\newline\textbf{assessments} &
+    \pillSup\cellnote{Records skipped/errored metrics; blocks by default.} &
+    \pillPart\cellnote{Error-tolerant options continue run; CI rule unspecified.} &
+    \pillPart\cellnote{Exceptions fail CLI; errored scorers can score 0; Action has error-fail flag.} &
+    \pillPart\cellnote{Comparison reports missing pairs; PR handling unspecified.} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\highlightbox{\textbf{Key split:} Running evaluations in CI (1a), monitoring
+(2), and curation (3) are broadly supported across all four cases, differing
+mainly in how much each step is automated. Result interpretation (1b) and
+delivery policy (1c) diverge substantially, with the blocking policy remaining
+team-defined in every external case.}
+\clearpage
+
+Of the PR workflows examined, only Braintrust attaches score changes directly
+to pull-request runs out of the box; in the reviewed documentation, comparison
+lives in the UI outside CI in Confident AI, uses a separate paired-comparison
+API in MLflow, and requires a stored baseline in Divination, while Divination
+illustrates one explicit single-run delivery policy.
+
+\section{Recurring Findings}
+\label{sec:discussion-findings}
+
+To avoid treating an author-built prototype as independent evidence, each theme
+below rests on at least two of the three external tools
+(Sections~\ref{sec:case-deepeval}--\ref{sec:case-mlflow}). Divination serves
+only as an illustration (Section~\ref{sec:case-divination}).
+
+\paragraph{Curation workflows support human review.}
+All three external tools connect production traces---selected manually, by user
+feedback, or by automated scores and flags---to review interfaces, datasets,
+and CI evaluation. Even when a tool sends flagged interactions to a review
+queue or copies them into a dataset automatically (Confident AI Workflows), or
+stores user corrections directly (Braintrust), the reviewed workflows support
+human review to define expected behavior or approve cases before evaluation.
+
+Divination illustrates the same boundary through its review panel and manual
+dataset entry.
+
+\paragraph{CI hooks exist, while rules for known limitations and decline are left open.}
+All three external tools can fail a CI job through DeepEval thresholds,
+Braintrust reporters, or MLflow test assertions. None documents a policy that
+keeps unresolved limitations under evaluation without blocking unrelated
+changes or missing further decline.
+
+Divination illustrates one configurable policy: a declared non-blocking known
+limitation stays non-blocking, and when a baseline is stored, a newly failing
+metric or a large enough score drop still fails CI. This simplicity comes at
+the cost of manual baseline updates and sensitivity to single-run variation.
+
+\paragraph{Run-to-run variability is handled unevenly.}
+DeepEval and Braintrust can run each case multiple times, leaving pass/fail
+rules to the team. MLflow notes judge non-determinism without describing
+per-case repetition in the reviewed guides; its paired statistical tests
+(McNemar or Wilcoxon) instead check systematic shifts across matched inputs,
+where improvements on some inputs can mask regressions on others.
+
+Divination runs each case once, with no statistical check for run-to-run
+variation.
+
+\paragraph{Reference selection requires discipline.}
+The right reference depends on the goal: regression checks need behavior the
+team intends to preserve, whereas confirming a fix can compare against a
+defective version. Braintrust's automatic baseline selection can pick a recent
+unapproved run unless chosen deliberately, and Confident AI's official
+reference run is not wired into the reviewed CI guide's PR check.
+
+Divination's manual baseline update rejects uncommitted changes and blocked
+runs by default, though baselines still go stale after fixes unless
+re-recorded.

@@ -1,0 +1,35 @@
+% Interpreting a case by comparing its results on two application versions.
+\begin{tikzpicture}[
+  badge/.style={font=\small\bfseries, minimum height=0.5cm, inner sep=3pt},
+  pass/.style={badge, text=green!40!black},
+  fail/.style={badge, text=red!70!black},
+  axis/.style={font=\footnotesize, text=black!60, align=center,
+    inner sep=0pt},
+  cell/.style={rounded corners=4pt, line width=0.65pt, align=center,
+    minimum width=4.8cm, minimum height=1.45cm, text width=4.5cm,
+    inner sep=4pt}
+]
+  % Column axis: result on the proposed version.
+  \node[axis] at (8.5,0) {Proposed version};
+  \node[pass] at (5.95,-0.58) {Pass};
+  \node[fail] at (11.05,-0.58) {Fail};
+
+  % Row axis: result on the previous version.
+  \node[axis] at (0.8,-2.65) {Current\\version};
+  \node[pass] at (2.45,-1.78) {Pass};
+  \node[fail] at (2.45,-3.52) {Fail};
+
+  % Interpretation of each combination.
+  \node[cell, draw=black!45, fill=black!3] at (5.95,-1.78)
+    {\small\textbf{Still passing}\\[2pt]
+     {\footnotesize Criteria met\\in both versions}};
+  \node[cell, draw=red!70!black, fill=red!4] at (11.05,-1.78)
+    {\small\textbf{\textcolor{red!70!black}{Potential regression}}\\[2pt]
+     {\footnotesize Previously passing\\case now fails}};
+  \node[cell, draw=green!50!black, fill=green!5] at (5.95,-3.52)
+    {\small\textbf{\textcolor{green!40!black}{Improvement observed}}\\[2pt]
+     {\footnotesize Previously failing\\case now passes}};
+  \node[cell, draw=orange!85!black, fill=yellow!8] at (11.05,-3.52)
+    {\small\textbf{\textcolor{orange!85!black}{Still failing}}\\[2pt]
+     {\footnotesize Criteria unmet\\in both versions}};
+\end{tikzpicture}

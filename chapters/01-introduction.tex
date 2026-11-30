@@ -1,0 +1,122 @@
+% !TeX root = ../main.tex
+\chapter{Introduction}
+\label{chap:introduction}
+
+Applications built around language foundation models change how software teams
+iterate on behavior. Teams edit prompts, retrieved context, tools, and
+orchestration~\parencite{Schluntz:BuildingEffectiveAgents:2024} inside their
+regular development workflow without retraining the underlying model.
+
+This shorter cycle brings AI evaluation into the continuous delivery pipeline,
+where automated checks decide whether a change is ready for release. A change
+that takes minutes to write can still break behavior across existing user
+scenarios.
+
+Pre-deployment pipeline checks cannot anticipate every interaction that occurs
+in real use. Because model outputs are probabilistic and user inputs are
+open-ended, teams discover many failures only after deployment.
+
+Recording failures is not enough on its own. Teams must select candidate
+interactions for review, decide what the system should have done, define
+assessment criteria, and feed the resulting cases back into the delivery
+pipeline.
+
+Running those retained cases in the pipeline introduces a second challenge. A
+suite can include both established behavior a change must preserve and failing
+cases retained to track unresolved known limitations over time.
+
+With only a pass/fail summary or overall pass rate, the pipeline cannot tell
+whether a change introduced a new regression or an existing limitation remains.
+Teams then risk either blocking unrelated changes or missing further decline.
+
+To address both problems, this thesis formulates \emph{CD4AI} (Continuous
+Delivery for Artificial Intelligence), a continuous delivery pattern built
+around a closed feedback loop. Rather than prescribing a model, evaluator, or
+commercial tool, CD4AI defines three stages while leaving concrete mechanisms
+as implementation options:
+\begin{enumerate}
+  \item \textbf{Evaluation} in the delivery pipeline (executing retained cases,
+    interpreting results against previous behavior, and applying a team-defined
+    delivery policy),
+  \item \textbf{Monitoring} (selecting candidate interactions from use), and
+  \item \textbf{Curation} (turning selected problems into reusable cases).
+\end{enumerate}
+
+An initial version of CD4AI was presented at the MiniPLoP workshop at
+XP~2026~\parencite{Iasco:CD4AI:2026} and revised during this study alongside
+the case analysis.
+
+Defining a pattern on paper is not enough: its stages must also be examined in
+real workflows to see where tools leave delivery decisions open. This study
+examines four cases: a reference implementation extending the publicly
+available assistant Divination, plus three external tools and their documented
+workflows (DeepEval with Confident AI, Braintrust, and MLflow with Databricks).
+
+\highlightbox{\textbf{Goal:} Investigate and document a continuous delivery
+pattern for AI-enabled systems that turns observed failures into automated
+evaluations.}
+
+\section{Research Questions}
+\label{sec:research-questions}
+
+To achieve this goal, this thesis addresses two research questions:
+
+\phantomsection\label{rq:1}
+\rqbox{RQ1}{How can a continuous delivery pattern turn observed failures into
+automated evaluations?}
+The first question asks how to structure the feedback loop linking monitoring,
+curation, and pre-delivery evaluation in AI-enabled systems, including how
+results inform delivery decisions. Chapter~\ref{chap:cd4ai} addresses
+\hyperref[rq:1]{RQ1} by specifying CD4AI's three stages, responsibilities, and
+implementation options.
+
+\phantomsection\label{rq:2}
+\rqbox{RQ2}{How do existing AI evaluation workflows align with this pattern?}
+The second question examines how CD4AI's responsibilities appear across three
+external tools---with Divination as an illustrative implementation---covering
+both the feedback loop and how results connect to delivery decisions.
+Chapters~\ref{chap:case-studies} and~\ref{chap:analysis} investigate these
+cases to address \hyperref[rq:2]{RQ2}.
+
+The answers to both research questions are synthesized in
+Chapter~\ref{chap:discussion}.
+
+\section{Contributions}
+\label{sec:intro-contributions}
+
+This thesis makes three contributions:
+\begin{itemize}
+  \item \textbf{[Primary Scientific Contribution] The CD4AI Pattern}
+    (Chapter~\ref{chap:cd4ai}). Formulates a three-stage continuous delivery
+    pattern connecting evaluation (execution, result interpretation, and
+    delivery policy), monitoring, and curation, separating required
+    responsibilities from implementation options.
+  \item \textbf{[Secondary Scientific Contribution] Cross-Case Analysis}
+    (Chapters~\ref{chap:case-studies}--\ref{chap:analysis}). Maps and compares
+    Divination alongside three external tools---DeepEval with Confident AI,
+    Braintrust, and MLflow with Databricks---showing where workflows converge
+    and where rules for known limitations and further decline are left open.
+  \item \textbf{[Primary Technical Contribution] Reference Implementation in
+    Divination} (Chapter~\ref{chap:case-studies}). Extends a publicly available
+    retrieval-augmented generation assistant~\parencite{Silva:Divination:2025}
+    with monitoring, curation, evaluation suites, baseline comparison, and a
+    version-controlled delivery policy independent of commercial evaluation
+    platforms~\parencite{Divination:Monitoring,Divination:Evaluations,
+    Divination:CI}.
+\end{itemize}
+
+\section{Thesis Structure}
+\label{sec:intro-organization}
+
+Chapter~\ref{chap:background} introduces core concepts in continuous delivery,
+foundation-model applications, evaluation terminology, and software patterns.
+Chapter~\ref{chap:related-work} reviews related work and positions CD4AI
+against existing approaches. Chapter~\ref{chap:methodology} describes the
+two-phase research methodology mapped to RQ1 and RQ2.
+
+Chapter~\ref{chap:cd4ai} specifies the CD4AI pattern and illustrates it with a
+worked example. Chapter~\ref{chap:case-studies} analyzes Divination and the
+three external workflows, and Chapter~\ref{chap:analysis} compares them side by
+side. Chapter~\ref{chap:discussion} answers the research questions, examines
+operational trade-offs, and reviews threats to validity.
+Chapter~\ref{chap:conclusion} concludes the thesis and outlines future work.
