@@ -2,6 +2,7 @@
 
 pdf:
 	latexmk
+	cp build/main.pdf cd4ai-thesis.pdf
 
 poster:
 	$(MAKE) -C poster

@@ -8,6 +8,11 @@ Mathematics, Statistics, and Computer Science, University of São Paulo
 - **Supervisor:** Dr. Renato Cordeiro Ferreira
 - **Co-supervisor:** Prof. Dr. Alfredo Goldman vel Lejbman
 
+## Read Online / Download
+
+- **Thesis PDF (English, 53 pages):** [cd4ai-thesis.pdf](cd4ai-thesis.pdf)
+- **Presentation Poster (Portuguese, A1 vertical):** [poster/cd4ai-poster-a1.pdf](poster/cd4ai-poster-a1.pdf)
+
 ## Overview
 
 Applications built around language foundation models can change behavior
@@ -39,6 +44,7 @@ workflows: **DeepEval + Confident AI**, **Braintrust**, and
 
 ```text
 .
+├── cd4ai-thesis.pdf      # Compiled thesis PDF (English)
 ├── main.tex              # Thesis entry point
 ├── metadata.tex          # Title, author, supervisors, license, and keywords
 ├── references.bib        # Bibliography (BibLaTeX / Biber)
@@ -58,14 +64,11 @@ Requires a TeX Live installation with `pdflatex`, `biber`, `latexmk`,
 `libertinus`, `tikz`, and `tcolorbox`.
 
 ```sh
-make          # build thesis PDF (build/main.pdf)
+make          # build thesis PDF (build/main.pdf and cd4ai-thesis.pdf)
 make poster   # build A1 vertical poster (poster/cd4ai-poster-a1.pdf)
 make all      # build both thesis PDF and poster
 make clean    # remove intermediate build files
 ```
-
-The prebuilt A1 Portuguese poster is also available directly at
-[poster/cd4ai-poster-a1.pdf](poster/cd4ai-poster-a1.pdf).
 
 ## License
 
