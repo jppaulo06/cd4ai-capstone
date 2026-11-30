@@ -1,7 +1,10 @@
 /build/
+poster/*.aux
+poster/*.log
+poster/*.out
 .nvimlog
 *.swp
 *.swo
 *~
-/setup/backups/
 __pycache__/
+.DS_Store
