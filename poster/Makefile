@@ -2,7 +2,7 @@
 
 pdf: cd4ai-poster-a1.pdf
 
-cd4ai-poster-a1.pdf: cd4ai-poster-a1.tex
+cd4ai-poster-a1.pdf: cd4ai-poster-a1.tex logos/ime-horizontal-azul.pdf logos/usp-azul.pdf
 	pdflatex -interaction=nonstopmode -halt-on-error cd4ai-poster-a1.tex
 	pdflatex -interaction=nonstopmode -halt-on-error cd4ai-poster-a1.tex
 

@@ -1,498 +1,215 @@
-% A1 Vertical (594mm x 841mm) Academic Poster — CD4AI (MAC0499, IME-USP)
-% Language: English (aligned 1:1 with the thesis). No QR code.
-% Compile with: pdflatex cd4ai-poster-a1.tex (twice for equal-height groups)
+% A1 portrait poster. Build with make pdf from this directory.
+\RequirePackage{fix-cm}
 \documentclass[12pt]{article}
-
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
 \usepackage{libertinus}
 \renewcommand{\familydefault}{\sfdefault}
-
-\usepackage[
-  paperwidth=594mm,
-  paperheight=841mm,
-  margin=16mm
-]{geometry}
-
-\usepackage{xcolor}
-\usepackage{colortbl}
-\usepackage{array}
-\usepackage{booktabs}
-\usepackage{enumitem}
-\usepackage{microtype}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, calc}
-\usepackage{tcolorbox}
-
+\usepackage[paperwidth=594mm,paperheight=841mm,margin=20mm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,array,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-
-% Disable hyphenation globally for crisp poster readability
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
-\pretolerance=10000
-\tolerance=2000
-\emergencystretch=2em
 
-% -----------------------------------------------------------------------------
-% Color Palette (clean academic light sheet, deep navy header anchor,
-% thesis blue / teal / orange stage palette)
-% -----------------------------------------------------------------------------
-\definecolor{posterBg}{HTML}{F5F7FB}
-\definecolor{posterNavy}{HTML}{14284B}
-\definecolor{posterNavyLight}{HTML}{27477D}
-\definecolor{posterIce}{HTML}{DCE8FA}
-\definecolor{posterIceBg}{HTML}{ECF3FC}
-\definecolor{posterInk}{HTML}{182230}
-\definecolor{posterMuted}{HTML}{475569}
-\definecolor{posterBorder}{HTML}{D0DAE7}
-\definecolor{posterRowTint}{HTML}{F1F5F9}
+\definecolor{navy}{HTML}{102C60}
+\definecolor{ink}{HTML}{17283B}
+\definecolor{muted}{HTML}{405568}
+\definecolor{linegray}{HTML}{B6C3CE}
+\definecolor{ice}{HTML}{EFF4F9}
+\definecolor{teal}{HTML}{14655E}
+\definecolor{mint}{HTML}{EDF6F3}
+\definecolor{rust}{HTML}{93431B}
+\definecolor{sand}{HTML}{FBF2E9}
 
-% Stage colors (matching thesis Ch. 5)
-\definecolor{stageEval}{HTML}{1D4ED8}
-\definecolor{stageEvalBg}{HTML}{EFF6FF}
-\definecolor{stageEvalBd}{HTML}{93C5FD}
-
-\definecolor{stageMon}{HTML}{0F766E}
-\definecolor{stageMonBg}{HTML}{F0FDFA}
-\definecolor{stageMonBd}{HTML}{5EEAD4}
-
-\definecolor{stageCur}{HTML}{C2410C}
-\definecolor{stageCurBg}{HTML}{FFF7ED}
-\definecolor{stageCurBd}{HTML}{FDBA74}
-
-% Semantic outcome accents (matching thesis Fig. 5.2)
-\definecolor{accRed}{HTML}{B91C1C}
-\definecolor{accRedBg}{HTML}{FEF2F2}
-\definecolor{accRedBd}{HTML}{FCA5A5}
-
-\definecolor{accGreen}{HTML}{15803D}
-\definecolor{accGreenBg}{HTML}{F0FDF4}
-\definecolor{accGreenBd}{HTML}{86EFAC}
-
-\definecolor{accAmber}{HTML}{B45309}
-\definecolor{accAmberBg}{HTML}{FFFBEB}
-\definecolor{accAmberBd}{HTML}{FCD34D}
-
-\pagecolor{posterBg}
-\color{posterInk}
-
-% -----------------------------------------------------------------------------
-% Typography & Card Styles
-% -----------------------------------------------------------------------------
-\newcommand{\pbody}{\fontsize{21.2}{28}\selectfont}
-\newcommand{\psmall}{\fontsize{19.5}{26}\selectfont}
-\newcommand{\psec}{\fontsize{26.5}{30.5}\selectfont\bfseries}
-\newcommand{\psep}{\hspace{5mm}\textperiodcentered\hspace{5mm}}
-
-\setlist[itemize]{
-  leftmargin=1.1em,
-  itemsep=7pt,
-  topsep=4pt,
-  parsep=0pt,
-  label={\tikz[baseline=-0.45ex]\fill[posterNavyLight] (0,0) rectangle (0.34em,0.34em);}
-}
-
-\tcbset{
-  postercard/.style={
-    colback=white,
-    colframe=posterBorder,
-    boxrule=1pt,
-    arc=4.5mm,
-    left=9mm,
-    right=9mm,
-    top=6mm,
-    bottom=6.5mm,
-    coltitle=posterNavy,
-    fonttitle=\psec,
-    colbacktitle=posterBg,
-    titlerule=0.8pt,
-    toptitle=3.5mm,
-    bottomtitle=3.5mm,
-    lefttitle=9mm,
-    righttitle=9mm,
-    before skip=0pt,
-    after skip=0pt
-  },
-  rqcard/.style={
-    colback=posterBg,
-    colframe=posterNavyLight,
-    boxrule=0.9pt,
-    arc=2.5mm,
-    left=5.5mm,
-    right=5.5mm,
-    top=3.5mm,
-    bottom=3.5mm,
-    before skip=0pt,
-    after skip=0pt
-  }
-}
-
-\newlength{\rowgap}
-\setlength{\rowgap}{10.5mm}
-
+\newcommand{\type}[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand{\bodytext}{\type{28}{35}}
+\newcommand{\smalltext}{\type{23}{29}}
+\newcommand{\heading}[1]{{\type{35}{40}\bfseries\color{navy}#1\par}}
+\newcommand{\sectiongap}{\par\vspace{9mm plus 1fill}}
+\newcommand{\paneltitle}[1]{{\type{30}{35}\bfseries\color{navy}#1\par}}
+% Use the same left and right column edges throughout the poster.
+\newlength{\halfposter}
+\setlength{\halfposter}{270mm}
+% Both figures share the same header baselines, row heights and column centers.
+\tikzset{
+  comparison/.style={x=1mm,y=1mm,inner sep=0pt,outer sep=0pt},
+  axis label/.style={font=\smalltext\bfseries,text=muted},
+  cell label/.style={font=\type{24}{29}\bfseries},
+  count label/.style={font=\type{32}{36}\bfseries}}
+\newcommand{\comparisoncell}[5]{%
+  \fill[#3,rounded corners=2mm]
+    (#1-50,#2-12) rectangle (#1+50,#2+12);
+  \node[#4] at (#1,#2) {#5};}
 \begin{document}
+\raggedright\color{ink}
 
-% =============================================================================
-% HEADER BANNER (Deep Navy, Full Width, No QR Code)
-% =============================================================================
-\begin{tcolorbox}[
-  colback=posterNavy,
-  colframe=posterNavy,
-  boxrule=0pt,
-  arc=5mm,
-  left=13mm, right=13mm, top=10mm, bottom=10mm,
-  before skip=0pt, after skip=0pt
-]
-  {\raggedright\fontsize{18.5}{23}\selectfont\bfseries\color{posterIce}%
-    UNIVERSITY OF SÃO PAULO\psep
-    INSTITUTE OF MATHEMATICS, STATISTICS, AND COMPUTER SCIENCE (IME-USP)\psep
-    MAC0499\par}
-  \vspace{5.5mm}
+% Institutional masthead and the official thesis title.
+\noindent\begin{minipage}[c]{115mm}
+  \includegraphics[height=17mm]{logos/ime-horizontal-azul.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{355mm}\raggedleft\smalltext\color{muted}
+  Department of Computer Science\quad /\quad MAC0499 Capstone Project
+\end{minipage}\hfill
+\begin{minipage}[c]{40mm}\raggedleft
+  \includegraphics[height=14mm]{logos/usp-azul.pdf}
+\end{minipage}\par
+\vspace{5mm}
+{\color{navy}\hrule height 1.4pt}
+\vspace{7mm}
+{\type{68}{73}\bfseries\color{navy}CD4AI: A Pattern for Continuous Evaluation\\
+of AI-Enabled Systems\par}
+\vspace{6mm}
+{\type{23}{29}\textbf{João Paulo Iasco}\hspace{9mm}%
+  \textcolor{muted}{Supervisor: Dr.\ Renato Cordeiro Ferreira\hspace{8mm}%
+  Co-supervisor: Prof.\ Dr.\ Alfredo Goldman vel Lejbman}\par}
+\sectiongap
 
-  {\raggedright\fontsize{60}{68}\selectfont\bfseries\color{white}%
-    CD4AI: A Pattern for Continuous Evaluation\\
-    of AI-Enabled Systems\par}
-  \vspace{6mm}
-
-  {\raggedright\fontsize{22.5}{28}\selectfont\color{white}%
-    \textbf{João Paulo Iasco}\hspace{14mm}%
-    {\color{posterIce}Supervisor: Dr.\ Renato Cordeiro Ferreira\psep
-    Co-supervisor: Prof.\ Dr.\ Alfredo Goldman vel Lejbman}\par}
-\end{tcolorbox}
-
-\vspace{\rowgap}
-
-% =============================================================================
-% ROW 1: 1. PROBLEM  |  2. RESEARCH QUESTIONS & METHOD
-% =============================================================================
+% Give the problem and RQs different visual weights.
 \noindent
-\begin{minipage}[t]{0.491\linewidth}
-  \begin{tcolorbox}[postercard, title={1.\ Problem}, equal height group=row1]
-    \raggedright\pbody
-    Applications built around language foundation models let software teams
-    change behavior quickly by editing prompts, retrieved context, tools, and
-    orchestration --- \textbf{without retraining}.
-    \vspace{4mm}
-    \begin{itemize}
-      \item \textbf{Unpredictable failures:} Model outputs are probabilistic
-        and real user inputs are open-ended, so pre-deployment tests cannot
-        anticipate every failure mode.
-      \item \textbf{Silent regressions:} A small prompt adjustment, retrieval
-        change, or model update can break behavior that previously worked.
-      \item \textbf{Ambiguous CI signal:} As evaluation suites grow, a failing
-        check alone does not tell whether a proposed change introduced a
-        \textbf{new regression} or hit an \textbf{already known limitation}.
-    \end{itemize}
-  \end{tcolorbox}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.491\linewidth}
-  \begin{tcolorbox}[postercard, title={2.\ Research Questions \& Method}, equal height group=row1]
-    \raggedright\pbody
-    \begin{tcolorbox}[rqcard]
-      \raggedright\fontsize{20.5}{26.5}\selectfont
-      \textbf{\color{posterNavy}RQ1:} How can a continuous delivery pattern
-      turn observed failures into automated evaluations?
-    \end{tcolorbox}
-    \vspace{3.5mm}
-    \begin{tcolorbox}[rqcard]
-      \raggedright\fontsize{20.5}{26.5}\selectfont
-      \textbf{\color{posterNavy}RQ2:} How do existing AI evaluation workflows
-      align with this pattern?
-    \end{tcolorbox}
-    \vspace{5mm}
-    \textbf{\color{posterNavy}Method:} We formulated CD4AI from continuous
-    delivery and LLM-evaluation literature, built an inspectable reference
-    implementation extending the publicly available assistant
-    \textbf{Divination}, and analyzed archived vendor documentation (through
-    Nov.\ 2026) of three external tools: \textbf{DeepEval + Confident AI},
-    \textbf{Braintrust}, and \textbf{MLflow + Databricks}.
-  \end{tcolorbox}
+\begin{minipage}[t]{\halfposter}\raggedright
+  \paneltitle{Did this change break something?}
+  \vspace{3mm}
+  {\bodytext Changes to a model, the information it retrieves, or the tools it uses can fix one failure and introduce another.
+    When a check fails, the team needs to know how the previous version behaved on that case.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{\halfposter}\raggedright
+  \paneltitle{Research questions}
+  \vspace{3mm}
+  {\bodytext
+    \hangindent=12mm\noindent\makebox[12mm][l]{\bfseries\color{navy}1.}How can a continuous delivery pattern turn observed failures into automated evaluations?\par
+    \vspace{3mm}
+    \hangindent=12mm\noindent\makebox[12mm][l]{\bfseries\color{navy}2.}How do existing AI evaluation workflows align with this pattern?\par}
 \end{minipage}
+\sectiongap
 
-\vspace{\rowgap}
+\heading{From a failure in use to a check before release}
+\vspace{2mm}
+{\bodytext CD4AI turns failures observed in use into reusable cases. Their results help the team decide whether to release a change.\par}
+\vspace{5mm}
 
-% =============================================================================
-% ROW 2 (FULL WIDTH): 3. SOLUTION — THE CD4AI PATTERN (Answers RQ1)
-% =============================================================================
-\begin{tcolorbox}[
-  postercard,
-  title={3.\ Solution: The CD4AI Pattern \textmd{\color{posterMuted}(Answers RQ1)}},
-  bottom=6.5mm
-]
-  {\raggedright\pbody
-    \textbf{Definition:} \emph{CD4AI} (Continuous Delivery for Artificial
-    Intelligence) is a continuous delivery pattern that turns failures observed
-    during use into reusable evaluation cases and connects their results to
-    delivery decisions. It defines \textbf{three stages and five required
-    responsibilities}, while leaving concrete mechanisms (detectors, judges,
-    statistics, and thresholds) as team-owned options.\par}
+% One closed loop. Arrows have their own channels between and below panels.
+\noindent\begin{tikzpicture}[x=1mm,y=1mm,
+  panel/.style={rounded corners=3mm},
+  tag/.style={anchor=north west,inner sep=0pt,font=\smalltext\bfseries},
+  name/.style={anchor=north west,inner sep=0pt,font=\type{33}{37}\bfseries},
+  desc/.style={anchor=north west,inner sep=0pt,text width=154mm,align=left,font=\type{26}{32}},
+  flow/.style={-{Stealth[length=4.5mm,width=3.5mm]},line width=1.9pt,draw=navy}]
+  \fill[panel,ice] (0,0) rectangle (172,-83);
+  \fill[panel,mint] (190,0) rectangle (362,-83);
+  \fill[panel,sand] (380,0) rectangle (554,-83);
+  \node[tag,navy] at (9,-7) {Before release};
+  \node[tag,teal] at (199,-7) {During use};
+  \node[tag,rust] at (389,-7) {During review};
+  \node[name,navy] at (9,-18) {1. Evaluation};
+  \node[name,teal] at (199,-18) {2. Monitoring};
+  \node[name,rust] at (389,-18) {3. Curation};
+  \node[desc] at (9,-36) {Run saved cases on the proposed version. Compare results with prior behavior. Apply the release policy.};
+  \node[desc] at (199,-36) {Record interactions in context. Use feedback, automated flags or sampling to select interactions for review.};
+  \node[desc] at (389,-36) {Review each candidate. For selected defects, save the scenario, the expected behavior and how to assess it.};
+  \draw[flow] (172,-40) -- (189,-40);
+  \draw[flow] (362,-40) -- (379,-40);
+  \draw[flow,rounded corners=3mm] (466,-83) -- (466,-94) --
+    node[midway,fill=white,inner xsep=4mm,font=\smalltext\bfseries,text=navy]
+      {Run the new cases on the next change} (86,-94) -- (86,-83.5);
+\end{tikzpicture}\par
+\sectiongap
 
-  \vspace{5.5mm}
+% Read the matrix and the example as one explanation of the evaluation stage.
+\heading{How should a failing check affect release?}
+\vspace{2mm}
+{\bodytext During evaluation, compare the proposed version with earlier behavior. The team's policy determines which changes can ship.\par}
+\vspace{6mm}
+{\color{linegray}\hrule height 1pt}
+\vspace{5mm}
+\noindent
+\begin{minipage}[t]{\halfposter}\raggedright
+  \paneltitle{Interpret a change}
+  \vspace{3mm}
+  {\smalltext\color{muted}\strut Run the same case on the prior and proposed versions.\strut\par}
+  \vspace{4mm}
+  \begin{tikzpicture}[comparison]
+    \path[use as bounding box] (0,6) rectangle (270,-73);
+    \node[axis label] at (164,0) {Proposed version};
+    \node[axis label,anchor=west] at (0,-13) {Prior version};
+    \node[axis label] at (112,-13) {Pass};
+    \node[axis label] at (216,-13) {Fail};
+    \node[axis label,anchor=west] at (0,-32) {Pass};
+    \node[axis label,anchor=west] at (0,-61) {Fail};
+    \comparisoncell{112}{-32}{ice}{cell label,navy}{Still passing}
+    \comparisoncell{216}{-32}{sand}{cell label,rust}{Potential regression}
+    \comparisoncell{112}{-61}{mint}{cell label,teal}{Improvement}
+    \comparisoncell{216}{-61}{ice}{cell label,navy}{Still failing}
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  {\smalltext A single run can miss an intermittent failure. Repeating the case shows how often each version passes.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{\halfposter}\raggedright
+  \paneltitle{Decide whether to release}
+  \vspace{3mm}
+  {\smalltext\color{muted}\strut Example: purchases qualify for a refund within 30 days.\strut\par}
+  \vspace{4mm}
+  \begin{tikzpicture}[comparison]
+    \path[use as bounding box] (0,6) rectangle (270,-73);
+    \node[axis label] at (164,0) {Passes in ten runs};
+    \node[axis label,anchor=west] at (0,-13) {Purchase age};
+    \node[axis label] at (112,-13) {Prior version};
+    \node[axis label] at (216,-13) {Proposed version};
+    \node[axis label,anchor=west] at (0,-32) {45 days};
+    \node[axis label,anchor=west] at (0,-61) {10 days};
+    \comparisoncell{112}{-32}{ice}{count label,navy}{2/10}
+    \comparisoncell{216}{-32}{mint}{count label,teal}{10/10}
+    \comparisoncell{112}{-61}{ice}{count label,navy}{10/10}
+    \comparisoncell{216}{-61}{sand}{count label,rust}{4/10}
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  {\smalltext\textbf{Hold the release.} The fix improves the 45-day case, but the 10-day case now fails more often.
+    This team's policy blocks that decline.\par}
+\end{minipage}
+\sectiongap
 
-  % Canonical 3-stage CD4AI feedback loop (matches thesis Fig. 5.1)
-  \begin{center}
-  \begin{tikzpicture}[
-    stage/.style={
-      rounded corners=4.5mm,
-      line width=1.6pt,
-      minimum width=152mm,
-      minimum height=75mm,
-      anchor=north
-    },
-    stagehead/.style={
-      font=\fontsize{25.5}{29.5}\selectfont\bfseries,
-      anchor=north,
-      inner sep=0pt
-    },
-    stagesub/.style={
-      font=\fontsize{18}{21.5}\selectfont\itshape,
-      text=posterMuted,
-      anchor=north,
-      inner sep=0pt
-    },
-    stagebody/.style={
-      text width=138mm,
-      anchor=north,
-      align=left,
-      font=\fontsize{19.2}{25.5}\selectfont,
-      text=posterInk
-    },
-    flow/.style={
-      -{Stealth[length=6.2mm, width=4.5mm]},
-      line width=2.5pt,
-      draw=posterNavy
-    },
-    trans/.style={
-      font=\fontsize{17.5}{21.5}\selectfont\bfseries,
-      text=posterNavy,
-      align=center,
-      fill=white,
-      inner sep=2.5pt
-    }
-  ]
-    % Total width: 3*152 + 2*38 = 532mm
-    \node[stage, draw=stageEval, fill=stageEvalBg] (eval) at (0,0) {};
-    \node[stage, draw=stageMon,  fill=stageMonBg]  (mon)  at (190mm,0) {};
-    \node[stage, draw=stageCur,  fill=stageCurBg]  (cur)  at (380mm,0) {};
-
-    \node[stagehead, text=stageEval] at (0,-5.5mm) {1.\ Evaluation};
-    \node[stagesub]                  at (0,-14.5mm) {In the delivery pipeline (CI)};
-    \node[stagebody]                 at (0,-24mm) {%
-      \textbf{(a) Execution:} run retained cases per change.\\[2mm]
-      \textbf{(b) Interpretation:} compare vs.\ prior behavior.\\[2mm]
-      \textbf{(c) Delivery policy:} decide what blocks release.};
-
-    \node[stagehead, text=stageMon]  at (190mm,-5.5mm) {2.\ Monitoring};
-    \node[stagesub]                  at (190mm,-14.5mm) {During production use};
-    \node[stagebody]                 at (190mm,-24mm) {%
-      \textbf{Observe \& select:} record interaction context and nominate
-      candidate interactions for review (e.g., user feedback, automated flags,
-      or sampling).};
-
-    \node[stagehead, text=stageCur]  at (380mm,-5.5mm) {3.\ Curation};
-    \node[stagesub]                  at (380mm,-14.5mm) {Review and case retention};
-    \node[stagebody]                 at (380mm,-24mm) {%
-      \textbf{Turn problems into cases:} review candidates and define reusable
-      cases with scenario, expected behavior, and assessment criteria.};
-
-    \draw[flow] (eval.east) -- node[trans, above=3.5mm] {Deploy if\\policy allows} (mon.west);
-    \draw[flow] (mon.east)  -- node[trans, above=3.5mm] {Candidate\\interactions}   (cur.west);
-
-    \draw[flow, rounded corners=4.5mm]
-      (cur.south) -- ++(0,-13mm)
-      -- node[trans, font=\fontsize{19}{22.5}\selectfont\bfseries, inner xsep=7mm]
-         {Curated evaluation cases return to the pipeline for subsequent changes}
-      ($(eval.south)+(0,-13mm)$) -- (eval.south);
-  \end{tikzpicture}
-  \end{center}
-
-  \vspace{5mm}
-
-  % Sub-row inside Solution: 2x2 Result Interpretation (left) + Delivery Policy (right)
-  \noindent
-  \begin{minipage}[c]{0.555\linewidth}
-    \centering
-    \begin{tikzpicture}[
-      axis/.style={font=\fontsize{17.5}{21}\selectfont\bfseries, text=posterMuted, align=center},
-      pass/.style={font=\fontsize{18.5}{21}\selectfont\bfseries, text=accGreen},
-      fail/.style={font=\fontsize{18.5}{21}\selectfont\bfseries, text=accRed},
-      cell/.style={
-        rounded corners=3mm,
-        line width=1.1pt,
-        minimum width=111mm,
-        minimum height=25mm,
-        text width=103mm,
-        align=center,
-        inner sep=3mm
-      }
-    ]
-      % Column axis: Proposed version
-      \node[axis] at (166mm, 0) {Proposed version};
-      \node[pass] at (108mm, -8.5mm) {Pass};
-      \node[fail] at (224mm, -8.5mm) {Fail};
-
-      % Row axis: Current version
-      \node[axis] at (16mm, -42mm) {Current\\version};
-      \node[pass] at (41mm, -28mm) {Pass};
-      \node[fail] at (41mm, -56mm) {Fail};
-
-      % 2x2 cells
-      \node[cell, draw=posterBorder, fill=posterRowTint] at (108mm, -28mm) {%
-        {\fontsize{19}{22}\selectfont\bfseries\color{posterNavy}Still passing}\\[1.5mm]
-        {\fontsize{17}{20}\selectfont\color{posterMuted}Criteria met in both versions}};
-
-      \node[cell, draw=accRedBd, fill=accRedBg] at (224mm, -28mm) {%
-        {\fontsize{19}{22}\selectfont\bfseries\color{accRed}Potential regression}\\[1.5mm]
-        {\fontsize{17}{20}\selectfont\color{posterInk}Previously passing case now fails}};
-
-      \node[cell, draw=accGreenBd, fill=accGreenBg] at (108mm, -56mm) {%
-        {\fontsize{19}{22}\selectfont\bfseries\color{accGreen}Improvement observed}\\[1.5mm]
-        {\fontsize{17}{20}\selectfont\color{posterInk}Previously failing case now passes}};
-
-      \node[cell, draw=accAmberBd, fill=accAmberBg] at (224mm, -56mm) {%
-        {\fontsize{19}{22}\selectfont\bfseries\color{accAmber}Still failing}\\[1.5mm]
-        {\fontsize{17}{20}\selectfont\color{posterInk}Criteria unmet in both versions}};
-    \end{tikzpicture}
-  \end{minipage}%
-  \hfill
-  \begin{minipage}[c]{0.42\linewidth}
-    \begin{tcolorbox}[
-      colback=posterBg,
-      colframe=posterBorder,
-      boxrule=0.9pt,
-      arc=3.5mm,
-      left=7mm, right=7mm, top=5.5mm, bottom=5.5mm,
-      before skip=0pt, after skip=0pt
-    ]
-      \raggedright\psmall
-      {\fontsize{20.5}{25}\selectfont\bfseries\color{posterNavy}Separating Interpretation from Policy}\\[3mm]
-      Comparing results against previous behavior distinguishes \textbf{new regressions}
-      from \textbf{still-failing known limitations}. A team-defined
-      \textbf{delivery policy} then decides which outcomes block release ---
-      including how to treat further decline, run-to-run variability, and
-      incomplete assessments (skipped or errored evaluators).
-    \end{tcolorbox}
-  \end{minipage}
-\end{tcolorbox}
-
-\vspace{\rowgap}
-
-% =============================================================================
-% ROW 3 (FULL WIDTH): 4. KEY RESULTS (Answers RQ2)
-% =============================================================================
-\begin{tcolorbox}[
-  postercard,
-  title={4.\ Key Results Across Four Cases \textmd{\color{posterMuted}(Answers RQ2)}},
-  bottom=6.5mm
-]
-  \begin{tcolorbox}[
-    colback=stageEvalBg,
-    colframe=stageEvalBd,
-    boxrule=0.9pt,
-    arc=3mm,
-    left=7mm, right=7mm, top=4.5mm, bottom=4.5mm,
-    before skip=0pt, after skip=0pt
-  ]
-    \raggedright\pbody
-    \textbf{\color{stageEval}Key split:} Running retained cases in CI,
-    monitoring production interactions, and curating cases (with human review
-    supported in every external workflow) are broadly supported across all four
-    cases. In contrast, \textbf{how evidence of previous behavior reaches
-    delivery decisions diverges sharply}, and none of the reviewed external
-    guides specify how to keep known limitations visible while still blocking
-    further decline.
-  \end{tcolorbox}
-
-  \vspace{5mm}
-
-  {\raggedright\fontsize{17.5}{21}\selectfont\bfseries\color{posterMuted}%
-    EXTERNAL TOOLS — ARCHIVED DOCUMENTATION REVIEWED THROUGH NOVEMBER 2026\par}
-  \vspace{2mm}
-
-  {\fontsize{19.5}{25.5}\selectfont
-  \renewcommand{\arraystretch}{1.22}
-  \setlength{\tabcolsep}{0pt}
-  \setlength{\aboverulesep}{2.2mm}
-  \setlength{\belowrulesep}{2.2mm}
-  \noindent
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}m{132mm}@{\hspace{8mm}}>{\raggedright\arraybackslash}m{399mm}@{}}
-    \toprule
-    {\bfseries\color{posterNavy}DeepEval + Confident AI} &
-    CI runs retained goldens against metric thresholds; version diffs live in the Experiments UI outside the PR workflow. Repeated runs are supported, while decline rules for known limitations and CI incomplete-run rules are unspecified. \tabularnewline
-    \arrayrulecolor{posterBorder}\midrule[0.6pt]\arrayrulecolor{black}
-    {\bfseries\color{posterNavy}Braintrust} &
-    Only examined PR workflow attaching score diffs directly to pull requests out of the box (vs.\ manual or automatic baseline); score-based blocking requires a custom reporter. Repeated trials and partial error handling are documented. \tabularnewline
-    \arrayrulecolor{posterBorder}\midrule[0.6pt]\arrayrulecolor{black}
-    {\bfseries\color{posterNavy}MLflow + Databricks} &
-    Paired statistical comparison (\texttt{compare\_evaluations}) checks matched inputs via a separate API; the PR guide relies on absolute assertions. Repeated-case runs are unspecified; missing pairs are reported in comparison. \tabularnewline
-    \bottomrule
-  \end{tabular}}
-
-  \vspace{4.5mm}
-
-  % Visually distinct reference implementation row (illustration only)
-  \begin{tcolorbox}[
-    colback=posterRowTint,
-    colframe=posterBorder,
-    boxrule=0.8pt,
-    arc=3mm,
-    left=7mm, right=7mm, top=4.2mm, bottom=4.2mm,
-    before skip=0pt, after skip=0pt
-  ]
-    \noindent
-    \begin{minipage}[c]{0.24\linewidth}
-      {\raggedright\fontsize{20}{24}\selectfont\bfseries\color{posterNavy}Divination\par}
-      {\raggedright\fontsize{17.5}{21}\selectfont\itshape\color{posterMuted}Reference implementation\par}
-    \end{minipage}%
-    \hfill
-    \begin{minipage}[c]{0.74\linewidth}
-      {\raggedright\fontsize{19.5}{25.5}\selectfont\color{posterInk}%
-        Implements monitoring, stratified-sampling review, evaluation suites,
-        and an explicit CI policy (\texttt{policy.json}) that blocks
-        regressions and incomplete runs where a stored baseline exists (default
-        PR runs have no stored baseline; single run per case).\par}
-    \end{minipage}
-  \end{tcolorbox}
-\end{tcolorbox}
-
-\vspace{\rowgap}
-
-% =============================================================================
-% ROW 4 (BOTTOM BAR): 5. CONCLUSION & SCOPE
-% =============================================================================
-\begin{tcolorbox}[
-  colback=posterIceBg,
-  colframe=posterNavyLight,
-  boxrule=1.4pt,
-  arc=4.5mm,
-  left=10mm, right=10mm, top=6.5mm, bottom=6.5mm,
-  before skip=0pt, after skip=0pt
-]
-  \noindent
-  \begin{minipage}[t]{0.55\linewidth}
-    {\raggedright\fontsize{22.5}{26.5}\selectfont\bfseries\color{posterNavy}5.\ Conclusion\par}
-    \vspace{2.5mm}
-    {\raggedright\fontsize{19.5}{25.5}\selectfont\color{posterInk}%
-      CD4AI separates a stable five-responsibility core from tool-specific
-      mechanisms, showing what current platforms already automate (logging,
-      review queues, CI execution) and what teams must still design explicitly:
-      PR baseline comparison, known-limitation policies, variability rules, and
-      incomplete-run handling.\par}
-  \end{minipage}%
-  \hfill
-  \begin{minipage}[t]{0.42\linewidth}
-    {\raggedright\fontsize{22.5}{26.5}\selectfont\bfseries\color{posterNavy}Operational Trade-Offs \& Scope\par}
-    \vspace{2.5mm}
-    {\raggedright\fontsize{19.5}{25.5}\selectfont\color{posterInk}%
-      Adopting CD4AI requires balancing evaluation cost, CI wait time, suite
-      maintenance, and dependence on external model services. These findings
-      establish \textbf{descriptive fit} and \textbf{implementation
-      feasibility} rather than measured production gains.\par}
-  \end{minipage}
-\end{tcolorbox}
-
+\heading{How do existing workflows align with CD4AI?}
+\vspace{2mm}
+{\bodytext We examined three documented workflows for monitoring and evaluating AI applications:
+DeepEval with Confident AI, Braintrust, and MLflow with Databricks.\par}
+\vspace{8mm}
+\begingroup
+\setlength{\tabcolsep}{0pt}
+\setlength{\aboverulesep}{4mm}
+\setlength{\belowrulesep}{4mm}
+\renewcommand{\arraystretch}{1.65}
+\type{25}{30}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{73mm}@{\hspace{13mm}}
+                     >{\raggedright\arraybackslash}p{177mm}@{\hspace{13mm}}
+                     >{\raggedright\arraybackslash}p{278mm}@{}}
+  \textcolor{navy}{\textbf{CD4AI stage}} &
+  \textcolor{navy}{\textbf{What all three support}} &
+  \textcolor{navy}{\textbf{Examples from the guides}}\\
+  \arrayrulecolor{navy}\toprule
+  \textcolor{teal}{\textbf{Monitoring}} &
+  Find interactions worth reviewing during use. &
+  Confident AI and MLflow run automated checks on recorded interactions to flag likely errors.
+  Braintrust groups similar failures so recurring issues stand out.\\
+  \arrayrulecolor{linegray}\midrule[0.7pt]
+  \textcolor{rust}{\textbf{Curation}} &
+  Review selected interactions and turn them into reusable cases. &
+  Confident AI sends flagged interactions to a human review queue.
+  MLflow turns reviewed failures into reusable test cases.\\
+  \arrayrulecolor{linegray}\midrule[0.7pt]
+  \textcolor{navy}{\textbf{Evaluation}} &
+  Run saved cases on proposed changes in continuous integration (CI). &
+  In the reviewed PR guides, Braintrust compares the proposed version with a previous one on each pull request; DeepEval and MLflow check only whether the proposed version passes fixed thresholds or assertions.\\
+  \arrayrulecolor{linegray}\bottomrule
+\end{tabular}\par
+\endgroup
+\vspace{7mm}
+{\bodytext\textbf{\color{navy}Our implementation.} We built a CD4AI workflow for Divination, a Dungeons \& Dragons rules assistant, covering monitoring, review, and CI evaluation.\par}
+\vspace{5mm}
+{\bodytext The three workflows support the feedback loop. \textbf{\color{navy}Each team decides which evaluation results should block a release.}\par}
+\vspace{3mm}
+{\smalltext\color{muted}The study examined documented workflows and implementation feasibility. We did not measure gains in production.\par}
 \end{document}
