@@ -11,7 +11,7 @@ Mathematics, Statistics, and Computer Science, University of São Paulo
 ## Read Online / Download
 
 - **Thesis PDF (English, 53 pages):** [cd4ai-thesis.pdf](cd4ai-thesis.pdf)
-- **Presentation Poster (Portuguese, A1 vertical):** [poster/cd4ai-poster-a1.pdf](poster/cd4ai-poster-a1.pdf)
+- **Presentation Poster (English, A1 vertical):** [poster/cd4ai-poster-a1.pdf](poster/cd4ai-poster-a1.pdf)
 
 ## Overview
 
@@ -51,7 +51,7 @@ workflows: **DeepEval + Confident AI**, **Braintrust**, and
 ├── frontmatter/          # English abstract
 ├── chapters/             # Chapters 1–9 (01-introduction.tex .. 09-conclusion.tex)
 ├── figures/              # TikZ vector diagrams and Divination review UI capture
-├── poster/               # A1 vertical presentation poster (PT-BR) and PDF
+├── poster/               # A1 vertical presentation poster (English) and PDF
 ├── template/             # IME-USP LaTeX template files, license, and provenance
 ├── Makefile              # Build targets for the thesis PDF and poster
 ├── LICENSE               # CC BY 4.0 license notice

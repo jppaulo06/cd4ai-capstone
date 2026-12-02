@@ -2,7 +2,7 @@
 
 pdf: cd4ai-poster-a1.pdf
 
-cd4ai-poster-a1.pdf: cd4ai-poster-a1.tex qr-repo.tex divination-review-crop.png
+cd4ai-poster-a1.pdf: cd4ai-poster-a1.tex
 	pdflatex -interaction=nonstopmode -halt-on-error cd4ai-poster-a1.tex
 	pdflatex -interaction=nonstopmode -halt-on-error cd4ai-poster-a1.tex
 
